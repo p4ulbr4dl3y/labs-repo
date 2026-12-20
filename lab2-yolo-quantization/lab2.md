@@ -1,3 +1,5 @@
+## Ячейка 1
+
 # Лабораторная работа № 2
 
 ## Квантование нейросетевых моделей на примере YOLOv10
@@ -9,7 +11,7 @@
 **Отчёт:** выполненный ноутбук, итоговая таблица, ответы на вопросы к экспериментам
 и на контрольные вопросы.
 
-
+## Ячейка 2
 
 ```python
 import os
@@ -35,14 +37,17 @@ print("Процессор:", platform.processor(), "| логических CPU:"
 print("PyTorch:", torch.__version__, "| Ultralytics:", ultralytics.__version__,
       "| ONNX Runtime:", ort.__version__)
 print("Устройство:", DEVICE, "| потоков PyTorch/ORT:", THREADS)
-
 ```
 
-    Python: 3.12.13 | ОС: macOS-27.3-arm64-arm-64bit
-    Процессор: arm | логических CPU: 8
-    PyTorch: 2.15.0 | Ultralytics: 8.4.244 | ONNX Runtime: 1.32.0
-    Устройство: cpu | потоков PyTorch/ORT: 1
+```text
+Python: 3.12.13 | ОС: macOS-27.3-arm64-arm-64bit
+Процессор: arm | логических CPU: 8
+PyTorch: 2.15.0 | Ultralytics: 8.4.244 | ONNX Runtime: 1.32.0
+Устройство: cpu | потоков PyTorch/ORT: 1
+```
 
+
+## Ячейка 3
 
 ## 1. Введение
 
@@ -72,6 +77,7 @@ print("Устройство:", DEVICE, "| потоков PyTorch/ORT:", THREADS)
 и накладных расходов; отсутствие ускорения тоже допустимый результат.
 Потеря качества не имеет универсального диапазона: её нужно измерить.
 
+## Ячейка 4
 
 ## 2. Теория: как устроено квантование
 
@@ -144,6 +150,7 @@ ONNX может представлять квантование узлами Qua
 PTQ, но требует данных, настройки и вычислений и не гарантирует улучшения.
 В обязательной части работы используется только PTQ.
 
+## Ячейка 5
 
 ### Эксперимент 1. Ручное квантование тензора
 
@@ -174,7 +181,7 @@ PTQ, но требует данных, настройки и вычислени�
 
 **По желанию:** разберите готовую аффинную схему по формулам раздела 2.1.
 
-
+## Ячейка 6
 
 ```python
 # TODO 1: реализуйте отмеченные части алгоритма.
@@ -208,9 +215,10 @@ def dequantize_tensor(q, s, z):
     values = q.to(torch.float64)
     restored = (values - z) * s
     return restored.to(torch.float32)
-
 ```
 
+
+## Ячейка 7
 
 ```python
 torch.manual_seed(0)
@@ -263,23 +271,23 @@ try:
     plt.show()
 except NotImplementedError as e:
     print("TODO 1 ещё не выполнен:", e)
-
 ```
 
-    Оба режима и особые случаи проверены.
-    scale=0.00958897, zero_point=0, max error=0.00478208
+```text
+Оба режима и особые случаи проверены.
+scale=0.00958897, zero_point=0, max error=0.00478208
+```
+
+![cell 7](lab2_files/lab2_cell7_1.png)
 
 
-
-    
-![png](lab2_files/lab2_6_1.png)
-    
-
+## Ячейка 8
 
 #### Ответ: эксперимент 1
 
 После восстановления сигнал не совпадает с исходным на величину до s/2. Причина в округлении: каждое значение заменяется ближайшим уровнем сетки из 256 уровней с шагом s. В нашем запуске s = 0,009589, z = 0, максимальная ошибка 0,00478 при s/2 = 0,00479. Всё, что мельче шага сетки, включая наложенный шум, теряется: восстановить его по целым кодам уже нельзя. Ячейка проверки выше пройдена для обоих режимов, а также для нулевого и постоянного тензоров.
 
+## Ячейка 9
 
 ## 3. Окружение и модель YOLOv10
 
@@ -312,7 +320,7 @@ YOLOv10 — детектор, опубликованный в 2024 году. В 
 [fusion](https://docs.ultralytics.com/reference/nn/tasks/#ultralytics.nn.tasks.BaseModel.fuse),
 [экспорт](https://docs.ultralytics.com/modes/export).
 
-
+## Ячейка 10
 
 ```python
 from ultralytics import YOLO
@@ -327,114 +335,211 @@ n_conv = sum(isinstance(m, torch.nn.Conv2d) for m in model.model.modules())
 head = model.model.model[-1]
 print("Голова:", type(head).__name__, "| end2end:", getattr(head, "end2end", None))
 print("До fusion: параметров:", n_params, "| Conv2d:", n_conv, "| Linear:", n_linear)
-
 ```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 0% ──────────── 32.0KB/5.6MB 55.1KB/s 0.2s<1:43
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 0% ──────────── 32.0KB/5.6MB 55.1KB/s 0.2s<1:43
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 1% ──────────── 80.0KB/5.6MB 155.6KB/s 0.3s<36.3s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 1% ──────────── 80.0KB/5.6MB 155.6KB/s 0.3s<36.3s
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 3% ──────────── 176.0KB/5.6MB 286.7KB/s 0.5s<19.3s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 3% ──────────── 176.0KB/5.6MB 286.7KB/s 0.5s<19.3s
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 8% ━─────────── 512.0KB/5.6MB 2.2MB/s 0.6s<2.3s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 8% ━─────────── 512.0KB/5.6MB 2.2MB/s 0.6s<2.3s
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 13% ━╸────────── 800.0KB/5.6MB 1.3MB/s 0.8s<3.6s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 13% ━╸────────── 800.0KB/5.6MB 1.3MB/s 0.8s<3.6s
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 15% ━╸────────── 880.0KB/5.6MB 337.3KB/s 1.0s<14.4s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 15% ━╸────────── 880.0KB/5.6MB 337.3KB/s 1.0s<14.4s
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 20% ━━────────── 1.1/5.6MB 1.8MB/s 1.2s<2.5s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 20% ━━────────── 1.1/5.6MB 1.8MB/s 1.2s<2.5s
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 24% ━━╸───────── 1.4/5.6MB 1.1MB/s 1.3s<3.7s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 24% ━━╸───────── 1.4/5.6MB 1.1MB/s 1.3s<3.7s
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 25% ━━━───────── 1.4/5.6MB 381.6KB/s 1.5s<11.1s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 25% ━━━───────── 1.4/5.6MB 381.6KB/s 1.5s<11.1s
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 28% ━━━───────── 1.6/5.6MB 1.0MB/s 1.7s<4.0s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 28% ━━━───────── 1.6/5.6MB 1.0MB/s 1.7s<4.0s
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 31% ━━━╸──────── 1.7/5.6MB 486.6KB/s 1.9s<8.1s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 31% ━━━╸──────── 1.7/5.6MB 486.6KB/s 1.9s<8.1s
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 33% ━━━━──────── 1.9/5.6MB 618.9KB/s 2.0s<6.1s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 33% ━━━━──────── 1.9/5.6MB 618.9KB/s 2.0s<6.1s
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 36% ━━━━──────── 2.0/5.6MB 1.4MB/s 2.1s<2.5s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 36% ━━━━──────── 2.0/5.6MB 1.4MB/s 2.1s<2.5s
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 38% ━━━━╸─────── 2.1/5.6MB 633.0KB/s 2.3s<5.6s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 38% ━━━━╸─────── 2.1/5.6MB 633.0KB/s 2.3s<5.6s
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 39% ━━━━╸─────── 2.2/5.6MB 668.4KB/s 2.4s<5.2s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 39% ━━━━╸─────── 2.2/5.6MB 668.4KB/s 2.4s<5.2s
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 42% ━━━━━─────── 2.4/5.6MB 712.2KB/s 2.6s<4.6s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 42% ━━━━━─────── 2.4/5.6MB 712.2KB/s 2.6s<4.6s
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 45% ━━━━━─────── 2.5/5.6MB 1.1MB/s 2.7s<2.8s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 45% ━━━━━─────── 2.5/5.6MB 1.1MB/s 2.7s<2.8s
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 47% ━━━━━╸────── 2.6/5.6MB 699.0KB/s 2.9s<4.3s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 47% ━━━━━╸────── 2.6/5.6MB 699.0KB/s 2.9s<4.3s
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 50% ━━━━━━────── 2.8/5.6MB 1017.3KB/s 3.1s<2.8s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 50% ━━━━━━────── 2.8/5.6MB 1017.3KB/s 3.1s<2.8s
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 53% ━━━━━━────── 3.0/5.6MB 1.0MB/s 3.2s<2.5s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 53% ━━━━━━────── 3.0/5.6MB 1.0MB/s 3.2s<2.5s
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 56% ━━━━━━╸───── 3.2/5.6MB 776.6KB/s 3.4s<3.2s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 56% ━━━━━━╸───── 3.2/5.6MB 776.6KB/s 3.4s<3.2s
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 57% ━━━━━━╸───── 3.2/5.6MB 672.0KB/s 3.6s<3.6s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 57% ━━━━━━╸───── 3.2/5.6MB 672.0KB/s 3.6s<3.6s
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 60% ━━━━━━━───── 3.4/5.6MB 1.4MB/s 3.7s<1.5s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 60% ━━━━━━━───── 3.4/5.6MB 1.4MB/s 3.7s<1.5s
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 62% ━━━━━━━───── 3.5/5.6MB 703.9KB/s 3.8s<3.1s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 62% ━━━━━━━───── 3.5/5.6MB 703.9KB/s 3.8s<3.1s
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 62% ━━━━━━━╸──── 3.5/5.6MB 602.9KB/s 4.0s<3.5s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 62% ━━━━━━━╸──── 3.5/5.6MB 602.9KB/s 4.0s<3.5s
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 64% ━━━━━━━╸──── 3.6/5.6MB 605.1KB/s 4.1s<3.4s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 64% ━━━━━━━╸──── 3.6/5.6MB 605.1KB/s 4.1s<3.4s
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 65% ━━━━━━━╸──── 3.7/5.6MB 638.0KB/s 4.2s<3.1s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 65% ━━━━━━━╸──── 3.7/5.6MB 638.0KB/s 4.2s<3.1s
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 67% ━━━━━━━━──── 3.8/5.6MB 1.1MB/s 4.3s<1.7s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 67% ━━━━━━━━──── 3.8/5.6MB 1.1MB/s 4.3s<1.7s
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 69% ━━━━━━━━──── 3.9/5.6MB 1.0MB/s 4.4s<1.7s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 69% ━━━━━━━━──── 3.9/5.6MB 1.0MB/s 4.4s<1.7s
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 70% ━━━━━━━━──── 4.0/5.6MB 571.2KB/s 4.6s<2.9s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 70% ━━━━━━━━──── 4.0/5.6MB 571.2KB/s 4.6s<2.9s
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 72% ━━━━━━━━╸─── 4.0/5.6MB 635.8KB/s 4.7s<2.5s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 72% ━━━━━━━━╸─── 4.0/5.6MB 635.8KB/s 4.7s<2.5s
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 73% ━━━━━━━━╸─── 4.1/5.6MB 605.3KB/s 4.8s<2.5s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 73% ━━━━━━━━╸─── 4.1/5.6MB 605.3KB/s 4.8s<2.5s
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 74% ━━━━━━━━╸─── 4.2/5.6MB 563.0KB/s 5.0s<2.5s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 74% ━━━━━━━━╸─── 4.2/5.6MB 563.0KB/s 5.0s<2.5s
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 76% ━━━━━━━━━─── 4.3/5.6MB 520.3KB/s 5.2s<2.6s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 76% ━━━━━━━━━─── 4.3/5.6MB 520.3KB/s 5.2s<2.6s
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 79% ━━━━━━━━━╸── 4.4/5.6MB 651.9KB/s 5.4s<1.8s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 79% ━━━━━━━━━╸── 4.4/5.6MB 651.9KB/s 5.4s<1.8s
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 80% ━━━━━━━━━╸── 4.5/5.6MB 584.6KB/s 5.5s<1.9s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 80% ━━━━━━━━━╸── 4.5/5.6MB 584.6KB/s 5.5s<1.9s
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 82% ━━━━━━━━━╸── 4.6/5.6MB 614.8KB/s 5.7s<1.6s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 82% ━━━━━━━━━╸── 4.6/5.6MB 614.8KB/s 5.7s<1.6s
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 83% ━━━━━━━━━━── 4.7/5.6MB 596.2KB/s 5.8s<1.5s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 83% ━━━━━━━━━━── 4.7/5.6MB 596.2KB/s 5.8s<1.5s
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 85% ━━━━━━━━━━── 4.8/5.6MB 606.6KB/s 6.0s<1.4s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 85% ━━━━━━━━━━── 4.8/5.6MB 606.6KB/s 6.0s<1.4s
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 86% ━━━━━━━━━━── 4.8/5.6MB 562.0KB/s 6.1s<1.4s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 86% ━━━━━━━━━━── 4.8/5.6MB 562.0KB/s 6.1s<1.4s
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 88% ━━━━━━━━━━╸─ 4.9/5.6MB 628.8KB/s 6.2s<1.1s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 88% ━━━━━━━━━━╸─ 4.9/5.6MB 628.8KB/s 6.2s<1.1s
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 90% ━━━━━━━━━━╸─ 5.0/5.6MB 708.2KB/s 6.4s<0.8s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 90% ━━━━━━━━━━╸─ 5.0/5.6MB 708.2KB/s 6.4s<0.8s
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 92% ━━━━━━━━━━━─ 5.2/5.6MB 687.7KB/s 6.6s<0.6s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 92% ━━━━━━━━━━━─ 5.2/5.6MB 687.7KB/s 6.6s<0.6s
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 93% ━━━━━━━━━━━─ 5.2/5.6MB 698.6KB/s 6.7s<0.5s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 93% ━━━━━━━━━━━─ 5.2/5.6MB 698.6KB/s 6.7s<0.5s
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 95% ━━━━━━━━━━━─ 5.3/5.6MB 632.1KB/s 6.8s<0.4s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 95% ━━━━━━━━━━━─ 5.3/5.6MB 632.1KB/s 6.8s<0.4s
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 97% ━━━━━━━━━━━╸ 5.4/5.6MB 1.1MB/s 6.9s<0.2s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 97% ━━━━━━━━━━━╸ 5.4/5.6MB 1.1MB/s 6.9s<0.2s
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 98% ━━━━━━━━━━━╸ 5.5/5.6MB 549.9KB/s 7.1s<0.2s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 98% ━━━━━━━━━━━╸ 5.5/5.6MB 549.9KB/s 7.1s<0.2s
+```
 
-    [KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 100% ━━━━━━━━━━━━ 5.6MB 795.0KB/s 7.2s
+```text
+Downloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov10n.pt to 'yolov10n.pt': 100% ━━━━━━━━━━━━ 5.6MB 795.0KB/s 7.2s
+```
 
-    
+```text
+YOLOv10n summary: 223 layers, 2,775,520 parameters, 0 gradients, 8.8 GFLOPs
+```
+
+```text
+Голова: v10Detect | end2end: False
+До fusion: параметров: 2775520 | Conv2d: 108 | Linear: 0
+```
 
 
-    YOLOv10n summary: 223 layers, 2,775,520 parameters, 0 gradients, 8.8 GFLOPs
-
-
-    Голова: v10Detect | end2end: False
-    До fusion: параметров: 2775520 | Conv2d: 108 | Linear: 0
-
+## Ячейка 11
 
 ### Эксперимент 2. Файл, веса и память
 
@@ -448,7 +553,7 @@ print("До fusion: параметров:", n_params, "| Conv2d:", n_conv, "| Li
 в файле и в оперативной памяти. Для расчёта коэффициента сжатия далее сравнивайте
 только три ONNX-файла.
 
-
+## Ячейка 12
 
 ```python
 pt_path = Path(model.ckpt_path).resolve()
@@ -469,19 +574,23 @@ for value in checkpoint_model.state_dict().values():
 print("Типы тензоров чекпоинта:", dtypes)
 print("Типы параметров в памяти:", sorted({str(p.dtype) for p in model.model.parameters()}))
 del disk_checkpoint, checkpoint_model
-
 ```
 
-    Теоретически FP32: 11.10 МБ; FP16: 5.55 МБ
-    Файл .pt: 5.86 МБ; параметры в RAM: 11.10 МБ
-    Типы тензоров чекпоинта: {'torch.float16': 500, 'torch.int64': 95}
-    Типы параметров в памяти: ['torch.float32']
+```text
+Теоретически FP32: 11.10 МБ; FP16: 5.55 МБ
+Файл .pt: 5.86 МБ; параметры в RAM: 11.10 МБ
+Типы тензоров чекпоинта: {'torch.float16': 500, 'torch.int64': 95}
+Типы параметров в памяти: ['torch.float32']
+```
 
+
+## Ячейка 13
 
 #### Ответ: эксперимент 2
 
 По числу параметров до fusion (2 775 520) объём только весов составляет 11,10 МБ в FP32 (4 байта на параметр) и 5,55 МБ в FP16 (2 байта). Файл yolov10n.pt на диске занимает 5,86 МБ. Это на порядок ближе к оценке FP16, чем к FP32, и проверка подтверждает: в чекпоинте 500 тензоров имеют тип float16, ещё 95 тензоров имеют тип int64 и относятся к служебным данным. После загрузки картина обратная: параметры в памяти имеют тип float32 и суммарно занимают 11,10 МБ. Код ячейки 8 явно приводит модель к float(), а загрузчик Ultralytics хранимые FP16 веса также поднимает до FP32. Итог простой: на диске модель хранится в половинной точности, а считается в одинарной. Разница между 5,86 МБ файла и теоретическими 5,55 МБ объясняется графом, метаданными и служебными тензорами. Поэтому коэффициенты сжатия в итоговой таблице считаются только между тремя ONNX файлами, где структура одинаковая.
 
+## Ячейка 14
 
 ## 4. Базовый инференс FP32
 
@@ -505,7 +614,7 @@ ONNX Runtime. В измеряемый интервал не входят соз�
 Вызовы операций на GPU асинхронны. Для измерения времени на GPU нужны события CUDA
 или синхронизация до и после замера. Приведённая ниже функция предназначена для CPU.
 
-
+## Ячейка 15
 
 ```python
 def bench(fn, warmup=3, n=30):
@@ -519,8 +628,10 @@ def bench(fn, warmup=3, n=30):
         fn()
         times.append(time.perf_counter()-start)
     return float(np.median(times)), float(np.mean(times)), float(np.std(times, ddof=0))
-
 ```
+
+
+## Ячейка 16
 
 ### 4.2. Изображение и общий вход
 
@@ -531,7 +642,7 @@ NCHW: размер пакета, число каналов, высота и ши
 Чтобы правила округления совпадали с правилами библиотеки, используем класс
 <code>LetterBox</code> из Ultralytics.
 
-
+## Ячейка 17
 
 ```python
 import urllib.request
@@ -550,21 +661,20 @@ results = model.predict(str(LOCAL_IMAGE), imgsz=IMGSZ, rect=False, device=DEVICE
 torch.set_num_threads(THREADS)  # Обёртка при первом запуске могла выбрать своё число потоков.
 display(Image.fromarray(results[0].plot()[..., ::-1]))  # plot возвращает BGR
 print("Обнаружено объектов:", len(results[0].boxes))
-
 ```
 
-    YOLOv10n summary (fused): 99 layers, 2,299,264 parameters, 0 gradients, 6.8 GFLOPs
+```text
+YOLOv10n summary (fused): 99 layers, 2,299,264 parameters, 0 gradients, 6.8 GFLOPs
+```
+
+![cell 17](lab2_files/lab2_cell17_2.png)
+
+```text
+Обнаружено объектов: 5
+```
 
 
-
-    
-![png](lab2_files/lab2_16_1.png)
-    
-
-
-    Обнаружено объектов: 5
-
-
+## Ячейка 18
 
 ```python
 from ultralytics.data.augment import LetterBox
@@ -578,11 +688,14 @@ x_np = np.ascontiguousarray(letterbox(LOCAL_IMAGE, IMGSZ).transpose(2, 0, 1)[Non
 xt = torch.from_numpy(x_np).to(DEVICE)
 assert x_np.shape == (1, 3, IMGSZ, IMGSZ)
 print("Вход:", x_np.shape, x_np.dtype, "| RGB")
-
 ```
 
-    Вход: (1, 3, 640, 640) float32 | RGB
+```text
+Вход: (1, 3, 640, 640) float32 | RGB
+```
 
+
+## Ячейка 19
 
 ### 4.3. Прямой прогон и полный конвейер
 
@@ -592,7 +705,7 @@ imgsz=640 и rect=False, поэтому он тоже использует кв�
 или уже отобранные рамки. Разница времени может включать ввод-вывод и работу
 обёртки; не делайте выводов о точности представления из сравнения этих двух режимов.
 
-
+## Ячейка 20
 
 ```python
 model.model.eval()
@@ -619,26 +732,32 @@ full_med, _, _ = bench(lambda: model.predict(
     str(LOCAL_IMAGE), imgsz=IMGSZ, rect=False, device=DEVICE,
     quantize=32, save=False, verbose=False))
 print(f"Полный конвейер 640×640: {full_med*1e3:.2f} мс")
-
 ```
 
-    Форма выхода PyTorch: (1, 84, 8400)
+```text
+Форма выхода PyTorch: (1, 84, 8400)
+```
+
+```text
+PyTorch, прямой прогон: 65.57 мс; σ=0.41 мс
+```
+
+```text
+Полный конвейер 640×640: 69.45 мс
+```
 
 
-    PyTorch, прямой прогон: 65.57 мс; σ=0.41 мс
-
-
-    Полный конвейер 640×640: 69.45 мс
-
+## Ячейка 21
 
 #### Ответ: прямой прогон и полный конвейер (4.3)
 
 Выход прямого прогона имеет форму (1, 84, 8400). Это плотные предсказания до отбора: 84 это 4 координаты рамки плюс оценки 80 классов COCO, а 8400 это позиции ячеек на картах признаков всех масштабов. Набор отобранных рамок вида (B, K, 6) здесь не получается: голова v10Detect в этой версии Ultralytics работает с end2end=False (ячейка 8), поэтому NMS и перевод результата в список детекций выполняет обёртка при вызове predict. По времени прямой прогон занял 65,57 мс, полный конвейер 69,45 мс при том же входе 640×640. Разница около 3,9 мс складывается из чтения файла изображения, letterbox, постобработки с NMS и упаковки результата. Выводы о точности представления данных из этой разницы делать нельзя: сравниваются два режима вызова одной и той же FP32 модели.
 
+## Ячейка 22
 
 ### 4.4. ONNX-FP32
 
-
+## Ячейка 23
 
 ```python
 def export_copy(destination, **kwargs):
@@ -657,37 +776,45 @@ def export_copy(destination, **kwargs):
 fp32_path = export_copy("yolov10n_fp32.onnx", quantize=32)
 fp32onnx_size_mb = fp32_path.stat().st_size/1e6
 print("ONNX-FP32:", fp32_path, f"| {fp32onnx_size_mb:.2f} МБ")
-
 ```
 
-    Ultralytics 8.4.244 🚀 Python-3.12.13 torch-2.15.0 CPU (Apple M2)
+```text
+Ultralytics 8.4.244 🚀 Python-3.12.13 torch-2.15.0 CPU (Apple M2)
+```
+
+```text
+YOLOv10n summary (fused): 99 layers, 2,299,264 parameters, 0 gradients, 6.8 GFLOPs
+```
+
+```text
+
+PyTorch: starting from 'yolov10n.pt' with input shape (1, 3, 640, 640) BCHW and output shape(s) (1, 84, 8400) (5.6 MB)
+```
+
+```text
+
+ONNX: starting export with onnx 1.23.2 opset 18...
+```
+
+```text
+ONNX: export success ✅ 0.5s, saved as 'yolov10n.onnx' (9.0 MB)
+```
+
+```text
+
+Export complete (0.7s)
+Results saved to /Users/yegor/lab2-local/yolov10n.onnx
+Predict:         yolo predict task=detect model=yolov10n.onnx imgsz=640
+Validate:        yolo val task=detect model=yolov10n.onnx imgsz=640
+Visualize:       https://netron.app
+```
+
+```text
+ONNX-FP32: /Users/yegor/lab2-local/lr2/yolov10n_fp32.onnx | 9.43 МБ
+```
 
 
-    YOLOv10n summary (fused): 99 layers, 2,299,264 parameters, 0 gradients, 6.8 GFLOPs
-
-
-    
-    [34m[1mPyTorch:[0m starting from 'yolov10n.pt' with input shape (1, 3, 640, 640) BCHW and output shape(s) (1, 84, 8400) (5.6 MB)
-
-
-    
-    [34m[1mONNX:[0m starting export with onnx 1.23.2 opset 18...
-
-
-    [34m[1mONNX:[0m export success ✅ 0.5s, saved as 'yolov10n.onnx' (9.0 MB)
-
-
-    
-    Export complete (0.7s)
-    Results saved to [1m/Users/yegor/lab2-local/yolov10n.onnx[0m
-    Predict:         yolo predict task=detect model=yolov10n.onnx imgsz=640
-    Validate:        yolo val task=detect model=yolov10n.onnx imgsz=640
-    Visualize:       https://netron.app
-
-
-    ONNX-FP32: /Users/yegor/lab2-local/lr2/yolov10n_fp32.onnx | 9.43 МБ
-
-
+## Ячейка 24
 
 ```python
 import gc
@@ -727,17 +854,21 @@ if out_fp32_torch.shape == out_fp32_onnx.shape:
     print("Для отобранных детекций порядок строк может отличаться; проверяйте mAP.")
 else:
     print("Формы различаются: поэлементное сравнение с PyTorch неприменимо.")
-
 ```
 
-    Тип входа/выхода: tensor(float) / tensor(float)
+```text
+Тип входа/выхода: tensor(float) / tensor(float)
+```
+
+```text
+Медиана=97.42 мс, среднее=97.40 мс, σ=0.18 мс
+Форма выхода ONNX: (1, 84, 8400)
+Диагностический max |PyTorch−ONNX|: 0.004119873046875
+Для отобранных детекций порядок строк может отличаться; проверяйте mAP.
+```
 
 
-    Медиана=97.42 мс, среднее=97.40 мс, σ=0.18 мс
-    Форма выхода ONNX: (1, 84, 8400)
-    Диагностический max |PyTorch−ONNX|: 0.004119873046875
-    Для отобранных детекций порядок строк может отличаться; проверяйте mAP.
-
+## Ячейка 25
 
 ## 5. FP16
 
@@ -760,57 +891,70 @@ else:
 из ONNX-сессии. Качество модели оценивается по результатам валидации.
 [Документация экспорта](https://docs.ultralytics.com/modes/export).
 
-
+## Ячейка 26
 
 ```python
 fp16_path = export_copy("yolov10n_fp16.onnx", quantize=16)
 fp16_size_mb = fp16_path.stat().st_size/1e6
 print(f"ONNX-FP16: {fp16_size_mb:.2f} МБ")
-
 ```
 
-    Ultralytics 8.4.244 🚀 Python-3.12.13 torch-2.15.0 CPU (Apple M2)
+```text
+Ultralytics 8.4.244 🚀 Python-3.12.13 torch-2.15.0 CPU (Apple M2)
+```
+
+```text
+YOLOv10n summary (fused): 99 layers, 2,299,264 parameters, 0 gradients, 6.8 GFLOPs
+```
+
+```text
+
+PyTorch: starting from 'yolov10n.pt' with input shape (1, 3, 640, 640) BCHW and output shape(s) (1, 84, 8400) (5.6 MB)
+```
+
+```text
+
+ONNX: starting export with onnx 1.23.2 opset 18...
+```
+
+```text
+ONNX: converting to FP16...
+```
+
+```text
+ONNX: export success ✅ 0.4s, saved as 'yolov10n.onnx' (4.5 MB)
+```
+
+```text
+
+Export complete (0.5s)
+Results saved to /Users/yegor/lab2-local/yolov10n.onnx
+Predict:         yolo predict task=detect model=yolov10n.onnx imgsz=640 quantize=16
+Validate:        yolo val task=detect model=yolov10n.onnx imgsz=640 quantize=16
+Visualize:       https://netron.app
+```
+
+```text
+ONNX-FP16: 4.77 МБ
+```
 
 
-    YOLOv10n summary (fused): 99 layers, 2,299,264 parameters, 0 gradients, 6.8 GFLOPs
-
-
-    
-    [34m[1mPyTorch:[0m starting from 'yolov10n.pt' with input shape (1, 3, 640, 640) BCHW and output shape(s) (1, 84, 8400) (5.6 MB)
-
-
-    
-    [34m[1mONNX:[0m starting export with onnx 1.23.2 opset 18...
-
-
-    [34m[1mONNX:[0m converting to FP16...
-
-
-    [34m[1mONNX:[0m export success ✅ 0.4s, saved as 'yolov10n.onnx' (4.5 MB)
-
-
-    
-    Export complete (0.5s)
-    Results saved to [1m/Users/yegor/lab2-local/yolov10n.onnx[0m
-    Predict:         yolo predict task=detect model=yolov10n.onnx imgsz=640 quantize=16
-    Validate:        yolo val task=detect model=yolov10n.onnx imgsz=640 quantize=16
-    Visualize:       https://netron.app
-
-
-    ONNX-FP16: 4.77 МБ
-
-
+## Ячейка 27
 
 ```python
 out_fp16, fp16_ort_ms = measure_onnx(fp16_path)
-
 ```
 
-    Тип входа/выхода: tensor(float) / tensor(float)
+```text
+Тип входа/выхода: tensor(float) / tensor(float)
+```
+
+```text
+Медиана=99.60 мс, среднее=99.59 мс, σ=0.17 мс
+```
 
 
-    Медиана=99.60 мс, среднее=99.59 мс, σ=0.17 мс
-
+## Ячейка 28
 
 ### Эксперимент 3. Размер, время и выходы FP16
 
@@ -826,7 +970,7 @@ out_fp16, fp16_ort_ms = measure_onnx(fp16_path)
 Если выход содержит уже отсортированные рамки, поэлементное сравнение без
 сопоставления объектов некорректно. В этом случае используйте mAP раздела 7.
 
-
+## Ячейка 29
 
 ```python
 def compare(ref, other, label):
@@ -847,12 +991,15 @@ def compare(ref, other, label):
         print(f"{label}, {part}: MAE={diff.mean():.6g}, max={diff.max():.6g}, cos={cosine:.8f}")
 
 compare(out_fp32_onnx, out_fp16, "ONNX-FP16 относительно ONNX-FP32")
-
 ```
 
-    ONNX-FP16 относительно ONNX-FP32, координаты: MAE=0.095783, max=5.88214, cos=0.99999978
-    ONNX-FP16 относительно ONNX-FP32, оценки классов: MAE=1.66643e-07, max=0.00698394, cos=0.99999772
+```text
+ONNX-FP16 относительно ONNX-FP32, координаты: MAE=0.095783, max=5.88214, cos=0.99999978
+ONNX-FP16 относительно ONNX-FP32, оценки классов: MAE=1.66643e-07, max=0.00698394, cos=0.99999772
+```
 
+
+## Ячейка 30
 
 #### Ответы: эксперимент 3 (FP16)
 
@@ -861,6 +1008,7 @@ compare(out_fp32_onnx, out_fp16, "ONNX-FP16 относительно ONNX-FP32")
 3. Выходы. По координатам MAE равен 0,096, максимальная ошибка 5,88, косинусная близость 0,99999978. По оценкам классов MAE равен 1,7·10⁻⁷, максимум 0,0070, косинус 0,99999772. Выходы от FP32 почти не отличаются. Предсказать по этим числам изменение mAP нельзя: метрика зависит от порогов детектирования и сопоставления рамок с разметкой, а не только от близости тензоров. Фактически mAP50-95 не изменился: 0,6022 в обоих вариантах (раздел 7).
 4. Шкалы. Координаты измеряются сотнями пикселей, уверенности лежат в диапазоне от 0 до 1. Если считать ошибку по всему тензору сразу, её определят координаты, и изменения оценок потеряются. Поэтому ячейка 25 сравнивает две части выхода по отдельности. Поэлементное сравнение допустимо, потому что обе модели отдают плотный выход (1, 84, 8400) одинакового смысла.
 
+## Ячейка 31
 
 ## 6. Статическое INT8-квантование
 
@@ -897,7 +1045,7 @@ VNNI, и оптимизированные библиотеки. GPU/NPU такж
 такой вызов не выполняет требуемое преобразование свёрточной сети.
 [Справочник PyTorch](https://docs.pytorch.org/docs/stable/quantization-support.html).
 
-
+## Ячейка 32
 
 ```python
 from torch.ao.quantization import quantize_dynamic
@@ -908,22 +1056,25 @@ converted = sum(isinstance(m, torch.ao.nn.quantized.dynamic.Linear) for m in qd.
 print("Linear до преобразования:", linear_count_now, "| преобразовано:", converted)
 print("В этом вызове выбраны только Linear; Conv2d остаются неквантованными.")
 del qd
-
 ```
 
-    Linear до преобразования: 0 | преобразовано: 0
-    В этом вызове выбраны только Linear; Conv2d остаются неквантованными.
+```text
+Linear до преобразования: 0 | преобразовано: 0
+В этом вызове выбраны только Linear; Conv2d остаются неквантованными.
+```
+
+```text
+/var/folders/lg/x662tzs55wj3rpcv4fry_bsm0000gn/T/ipykernel_12365/1238696883.py:4: DeprecationWarning: torch.ao.quantization is deprecated and will be removed in 2.10. 
+For migrations of users: 
+1. Eager mode quantization (torch.ao.quantization.quantize, torch.ao.quantization.quantize_dynamic), please migrate to use torchao eager mode quantize_ API instead 
+2. FX graph mode quantization (torch.ao.quantization.quantize_fx.prepare_fx,torch.ao.quantization.quantize_fx.convert_fx, please migrate to use torchao pt2e quantization API instead (prepare_pt2e, convert_pt2e) 
+3. pt2e quantization has been migrated to torchao (https://github.com/pytorch/ao/tree/main/torchao/quantization/pt2e) 
+see https://github.com/pytorch/ao/issues/2259 for more details
+  qd = quantize_dynamic(model.model, {torch.nn.Linear}, dtype=torch.qint8)
+```
 
 
-    /var/folders/lg/x662tzs55wj3rpcv4fry_bsm0000gn/T/ipykernel_12365/1238696883.py:4: DeprecationWarning: torch.ao.quantization is deprecated and will be removed in 2.10. 
-    For migrations of users: 
-    1. Eager mode quantization (torch.ao.quantization.quantize, torch.ao.quantization.quantize_dynamic), please migrate to use torchao eager mode quantize_ API instead 
-    2. FX graph mode quantization (torch.ao.quantization.quantize_fx.prepare_fx,torch.ao.quantization.quantize_fx.convert_fx, please migrate to use torchao pt2e quantization API instead (prepare_pt2e, convert_pt2e) 
-    3. pt2e quantization has been migrated to torchao (https://github.com/pytorch/ao/tree/main/torchao/quantization/pt2e) 
-    see https://github.com/pytorch/ao/issues/2259 for more details
-      qd = quantize_dynamic(model.model, {torch.nn.Linear}, dtype=torch.qint8)
-
-
+## Ячейка 33
 
 ```python
 from ultralytics.utils import YAML
@@ -955,110 +1106,133 @@ print("QuantizeLinear:", operators["QuantizeLinear"],
 print("Типы хранимых тензоров:", Counter(onnx.TensorProto.DataType.Name(t.data_type)
                                        for t in graph.graph.initializer))
 del graph
-
 ```
 
-    
+```text
+WARNING ⚠️ Dataset 'coco8.yaml' images not found, missing path '/Users/yegor/datasets/coco8/images/val'
+```
+
+```text
+Downloading https://ultralytics.com/assets/coco8.zip to '/Users/yegor/datasets/coco8.zip': 1% ──────────── 8.0/432.8KB 15.5KB/s 0.2s<27.4s
+```
+
+```text
+Downloading https://ultralytics.com/assets/coco8.zip to '/Users/yegor/datasets/coco8.zip': 7% ╸─────────── 32.0/432.8KB 36.4KB/s 0.4s<11.0s
+```
+
+```text
+Downloading https://ultralytics.com/assets/coco8.zip to '/Users/yegor/datasets/coco8.zip': 18% ━━────────── 80.0/432.8KB 123.2KB/s 0.6s<2.9s
+```
+
+```text
+Downloading https://ultralytics.com/assets/coco8.zip to '/Users/yegor/datasets/coco8.zip': 92% ━━━━━━━━━━━─ 400.0/432.8KB 2.2MB/s 0.7s<0.0s
+```
+
+```text
+Downloading https://ultralytics.com/assets/coco8.zip to '/Users/yegor/datasets/coco8.zip': 100% ━━━━━━━━━━━━ 432.8KB 580.4KB/s 0.7s
+```
+
+```text
+Unzipping /Users/yegor/datasets/coco8.zip to /Users/yegor/datasets/coco8...: 100% ━━━━━━━━━━━━ 25/25 1.7Kfiles/s 0.0s
+```
+
+```text
+Dataset download success ✅ (2.6s), saved to /Users/yegor/datasets
+```
+
+```text
+Калибровка: 4 | оценка: 4 | пересечения нет
+```
+
+```text
+Ultralytics 8.4.244 🚀 Python-3.12.13 torch-2.15.0 CPU (Apple M2)
+```
+
+```text
+YOLOv10n summary (fused): 99 layers, 2,299,264 parameters, 0 gradients, 6.8 GFLOPs
+```
+
+```text
+
+PyTorch: starting from 'yolov10n.pt' with input shape (1, 3, 640, 640) BCHW and output shape(s) (1, 84, 8400) (5.6 MB)
+```
+
+```text
+
+ONNX: starting export with onnx 1.23.2 opset 18...
+```
+
+```text
+ONNX: collecting INT8 calibration images from 'data=/Users/yegor/lab2-local/lr2/coco8_calibration.yaml'
+```
+
+```text
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 1460.3±631.9 MB/s, size: 50.0 KB)
+```
+
+```text
+val: Scanning /Users/yegor/datasets/coco8/labels/train... 4 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 4/4 2.6Kit/s 0.0s
+```
+
+```text
+val: New cache created: /Users/yegor/datasets/coco8/labels/train.cache
+```
+
+```text
+WARNING ⚠️ ONNX: >300 images recommended for INT8 calibration, found 4 images.
+```
+
+```text
+ONNX: quantizing INT8 with ONNX Runtime...
+```
+
+```text
+WARNING:root:Please consider to run pre-processing before quantization. Refer to example: https://github.com/microsoft/onnxruntime-inference-examples/blob/main/quantization/image_classification/cpu/ReadMe.md
+```
+
+```text
+WARNING:root:Please consider pre-processing before quantization. See https://github.com/microsoft/onnxruntime-inference-examples/blob/main/quantization/image_classification/cpu/ReadMe.md
+```
+
+```text
+ONNX: export success ✅ 1.3s, saved as 'yolov10n_int8.onnx' (2.8 MB)
+```
+
+```text
+
+Export complete (1.5s)
+Results saved to /Users/yegor/lab2-local/yolov10n_int8.onnx
+Predict:         yolo predict task=detect model=yolov10n_int8.onnx imgsz=640
+Validate:        yolo val task=detect model=yolov10n_int8.onnx imgsz=640
+Visualize:       https://netron.app
+```
+
+```text
+ONNX-INT8: 2.94 МБ
+QuantizeLinear: 151 | DequantizeLinear: 303
+Типы хранимых тензоров: Counter({'FLOAT': 316, 'INT8': 303, 'INT32': 152})
+```
 
 
-    WARNING ⚠️ Dataset 'coco8.yaml' images not found, missing path '/Users/yegor/datasets/coco8/images/val'
-
-
-    [KDownloading https://ultralytics.com/assets/coco8.zip to '/Users/yegor/datasets/coco8.zip': 1% ──────────── 8.0/432.8KB 15.5KB/s 0.2s<27.4s
-
-    [KDownloading https://ultralytics.com/assets/coco8.zip to '/Users/yegor/datasets/coco8.zip': 7% ╸─────────── 32.0/432.8KB 36.4KB/s 0.4s<11.0s
-
-    [KDownloading https://ultralytics.com/assets/coco8.zip to '/Users/yegor/datasets/coco8.zip': 18% ━━────────── 80.0/432.8KB 123.2KB/s 0.6s<2.9s
-
-    [KDownloading https://ultralytics.com/assets/coco8.zip to '/Users/yegor/datasets/coco8.zip': 92% ━━━━━━━━━━━─ 400.0/432.8KB 2.2MB/s 0.7s<0.0s
-
-    [KDownloading https://ultralytics.com/assets/coco8.zip to '/Users/yegor/datasets/coco8.zip': 100% ━━━━━━━━━━━━ 432.8KB 580.4KB/s 0.7s
-
-    
-
-
-    [KUnzipping /Users/yegor/datasets/coco8.zip to /Users/yegor/datasets/coco8...: 100% ━━━━━━━━━━━━ 25/25 1.7Kfiles/s 0.0s
-
-    
-
-
-    Dataset download success ✅ (2.6s), saved to [1m/Users/yegor/datasets[0m
-    
-
-
-    Калибровка: 4 | оценка: 4 | пересечения нет
-
-
-    Ultralytics 8.4.244 🚀 Python-3.12.13 torch-2.15.0 CPU (Apple M2)
-
-
-    YOLOv10n summary (fused): 99 layers, 2,299,264 parameters, 0 gradients, 6.8 GFLOPs
-
-
-    
-    [34m[1mPyTorch:[0m starting from 'yolov10n.pt' with input shape (1, 3, 640, 640) BCHW and output shape(s) (1, 84, 8400) (5.6 MB)
-
-
-    
-    [34m[1mONNX:[0m starting export with onnx 1.23.2 opset 18...
-
-
-    [34m[1mONNX:[0m collecting INT8 calibration images from 'data=/Users/yegor/lab2-local/lr2/coco8_calibration.yaml'
-
-
-    [34m[1mval: [0mFast image access ✅ (ping: 0.0±0.0 ms, read: 1460.3±631.9 MB/s, size: 50.0 KB)
-
-
-    [K[34m[1mval: [0mScanning /Users/yegor/datasets/coco8/labels/train... 4 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 4/4 2.6Kit/s 0.0s
-
-    
-
-
-    [34m[1mval: [0mNew cache created: /Users/yegor/datasets/coco8/labels/train.cache
-
-
-    WARNING ⚠️ [34m[1mONNX:[0m >300 images recommended for INT8 calibration, found 4 images.
-
-
-    [34m[1mONNX:[0m quantizing INT8 with ONNX Runtime...
-
-
-    WARNING:root:Please consider to run pre-processing before quantization. Refer to example: https://github.com/microsoft/onnxruntime-inference-examples/blob/main/quantization/image_classification/cpu/ReadMe.md 
-
-
-    WARNING:root:Please consider pre-processing before quantization. See https://github.com/microsoft/onnxruntime-inference-examples/blob/main/quantization/image_classification/cpu/ReadMe.md 
-
-
-    [34m[1mONNX:[0m export success ✅ 1.3s, saved as 'yolov10n_int8.onnx' (2.8 MB)
-
-
-    
-    Export complete (1.5s)
-    Results saved to [1m/Users/yegor/lab2-local/yolov10n_int8.onnx[0m
-    Predict:         yolo predict task=detect model=yolov10n_int8.onnx imgsz=640
-    Validate:        yolo val task=detect model=yolov10n_int8.onnx imgsz=640
-    Visualize:       https://netron.app
-
-
-    ONNX-INT8: 2.94 МБ
-    QuantizeLinear: 151 | DequantizeLinear: 303
-    Типы хранимых тензоров: Counter({'FLOAT': 316, 'INT8': 303, 'INT32': 152})
-
-
+## Ячейка 34
 
 ```python
 out_int8, int8_ort_ms = measure_onnx(int8_path)
 compare(out_fp32_onnx, out_int8, "ONNX-INT8 относительно ONNX-FP32")
-
 ```
 
-    Тип входа/выхода: tensor(float) / tensor(float)
+```text
+Тип входа/выхода: tensor(float) / tensor(float)
+```
+
+```text
+Медиана=45.63 мс, среднее=45.64 мс, σ=0.09 мс
+ONNX-INT8 относительно ONNX-FP32, координаты: MAE=5.36835, max=262.561, cos=0.99886656
+ONNX-INT8 относительно ONNX-FP32, оценки классов: MAE=7.31203e-06, max=0.302757, cos=0.99643057
+```
 
 
-    Медиана=45.63 мс, среднее=45.64 мс, σ=0.09 мс
-    ONNX-INT8 относительно ONNX-FP32, координаты: MAE=5.36835, max=262.561, cos=0.99886656
-    ONNX-INT8 относительно ONNX-FP32, оценки классов: MAE=7.31203e-06, max=0.302757, cos=0.99643057
-
+## Ячейка 35
 
 ### Эксперимент 4. INT8
 
@@ -1068,6 +1242,7 @@ compare(out_fp32_onnx, out_int8, "ONNX-INT8 относительно ONNX-FP32")
    Можно ли по этим ошибкам предсказать изменение mAP однозначно?
 4. Почему калибровку и оценку мы проводим на разных изображениях?
 
+## Ячейка 36
 
 #### Ответы: эксперимент 4 (INT8)
 
@@ -1076,6 +1251,7 @@ compare(out_fp32_onnx, out_int8, "ONNX-INT8 относительно ONNX-FP32")
 3. Выходы и качество. Ошибки выходов заметно выросли. Координаты: MAE 5,37 пикселя, максимум 262,6, косинусная близость 0,99887. Оценки классов: MAE 7,3·10⁻⁶, максимум 0,303, косинус 0,99643. Для сравнения, у FP16 MAE координат был 0,096. При этом измеренный mAP50-95 на COCO8 val у INT8 оказался выше, чем у FP32: 0,678 против 0,602. Вывод о том, что INT8 улучшает качество, делать нельзя. Оценочная выборка содержит всего 4 изображения и 17 объектов, на таком объёме метрика может качнуться от любого изменения граничных детекций, а оценки уверенности INT8 меняет сильно (максимум 0,303 на плотном выходе). Правдоподобное объяснение роста: часть граничных детекций случайно перескочила через пороги в нужную сторону. Однозначно смену mAP из MAE и максимумов не предсказать, для этого и нужен отдельный замер метрики, в идеале на большой выборке.
 4. Разные выборки. Диапазоны активаций при калибровке подбираются под конкретные изображения. Если оценивать модель на тех же картинках, оценка будет завышенной: параметры фактически подогнаны под оценочные данные. Поэтому калибровка идёт по четырём train изображениям COCO8, оценка по четырём другим, val. Отсутствие пересечений проверяет assert в ячейке 28.
 
+## Ячейка 37
 
 ## 7. Оценка качества детектора
 
@@ -1115,7 +1291,7 @@ COCO8 val — только демонстрация; для исследован
 для всех четырёх вариантов.
 [Метрики Ultralytics](https://docs.ultralytics.com/guides/yolo-performance-metrics/).
 
-
+## Ячейка 38
 
 ```python
 validation_args = dict(data=str(eval_yaml), imgsz=IMGSZ, batch=1,
@@ -1132,149 +1308,182 @@ for label, path in [("PyTorch FP32", pt_path), ("ONNX FP32", fp32_path),
     print(label, "| mAP50-95, mAP50:", metrics[label])
     del evaluated, result
     gc.collect()
-
 ```
 
-    Ultralytics 8.4.244 🚀 Python-3.12.13 torch-2.15.0 CPU (Apple M2)
+```text
+Ultralytics 8.4.244 🚀 Python-3.12.13 torch-2.15.0 CPU (Apple M2)
+```
+
+```text
+YOLOv10n summary (fused): 99 layers, 2,299,264 parameters, 0 gradients, 6.8 GFLOPs
+```
+
+```text
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 1766.4±898.9 MB/s, size: 54.0 KB)
+```
+
+```text
+val: Scanning /Users/yegor/datasets/coco8/labels/val... 4 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 4/4 4.2Kit/s 0.0s
+```
+
+```text
+val: New cache created: /Users/yegor/datasets/coco8/labels/val.cache
+```
+
+```text
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 50% ━━━━━━────── 2/4 4.5it/s 0.1s<0.4s
+```
+
+```text
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 4/4 15.1it/s 0.3s
+```
+
+```text
+                   all          4         17      0.901       0.64      0.817      0.602
+```
+
+```text
+Speed: 0.3ms preprocess, 63.0ms inference, 0.0ms loss, 0.9ms postprocess per image
+```
+
+```text
+PyTorch FP32 | mAP50-95, mAP50: (0.6021594695244445, 0.816949552098067)
+```
+
+```text
+Ultralytics 8.4.244 🚀 Python-3.12.13 torch-2.15.0 CPU (Apple M2)
+```
+
+```text
+Loading /Users/yegor/lab2-local/lr2/yolov10n_fp32.onnx for ONNX Runtime inference...
+```
+
+```text
+Using ONNX Runtime 1.32.0 with CPUExecutionProvider
+```
+
+```text
+Setting batch=1 input of shape (1, 3, 640, 640)
+```
+
+```text
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 2089.4±628.5 MB/s, size: 54.0 KB)
+```
+
+```text
+val: Scanning /Users/yegor/datasets/coco8/labels/val.cache... 4 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 4/4 3.4Mit/s 0.0s
+```
+
+```text
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 75% ━━━━━━━━━─── 3/4 7.6it/s 0.1s<0.1s
+```
+
+```text
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 4/4 25.3it/s 0.2s
+```
+
+```text
+                   all          4         17      0.901       0.64      0.817      0.602
+```
 
+```text
+Speed: 1.1ms preprocess, 32.9ms inference, 0.0ms loss, 2.3ms postprocess per image
+```
 
-    YOLOv10n summary (fused): 99 layers, 2,299,264 parameters, 0 gradients, 6.8 GFLOPs
+```text
+ONNX FP32 | mAP50-95, mAP50: (0.6021594695244445, 0.816949552098067)
+```
 
+```text
+Ultralytics 8.4.244 🚀 Python-3.12.13 torch-2.15.0 CPU (Apple M2)
+```
 
-    [34m[1mval: [0mFast image access ✅ (ping: 0.0±0.0 ms, read: 1766.4±898.9 MB/s, size: 54.0 KB)
+```text
+Loading /Users/yegor/lab2-local/lr2/yolov10n_fp16.onnx for ONNX Runtime inference...
+```
 
+```text
+Using ONNX Runtime 1.32.0 with CPUExecutionProvider
+```
 
-    [K[34m[1mval: [0mScanning /Users/yegor/datasets/coco8/labels/val... 4 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 4/4 4.2Kit/s 0.0s
+```text
+Setting batch=1 input of shape (1, 3, 640, 640)
+```
 
-    
+```text
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 916.5±453.0 MB/s, size: 54.0 KB)
+```
 
+```text
+val: Scanning /Users/yegor/datasets/coco8/labels/val.cache... 4 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 4/4 2.1Mit/s 0.0s
+```
 
-    [34m[1mval: [0mNew cache created: /Users/yegor/datasets/coco8/labels/val.cache
+```text
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 75% ━━━━━━━━━─── 3/4 7.4it/s 0.1s<0.1s
+```
 
+```text
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 4/4 23.5it/s 0.2s
+```
 
-    [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 50% ━━━━━━────── 2/4 4.5it/s 0.1s<0.4s
+```text
+                   all          4         17      0.569      0.832      0.817      0.602
+```
 
-    [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 4/4 15.1it/s 0.3s
+```text
+Speed: 0.6ms preprocess, 36.7ms inference, 0.0ms loss, 1.8ms postprocess per image
+```
 
-    
+```text
+ONNX FP16 | mAP50-95, mAP50: (0.6021558285151823, 0.816949552098067)
+```
 
+```text
+Ultralytics 8.4.244 🚀 Python-3.12.13 torch-2.15.0 CPU (Apple M2)
+```
 
-                       all          4         17      0.901       0.64      0.817      0.602
+```text
+Loading /Users/yegor/lab2-local/lr2/yolov10n_int8.onnx for ONNX Runtime inference...
+```
 
+```text
+Using ONNX Runtime 1.32.0 with CPUExecutionProvider
+```
 
-    Speed: 0.3ms preprocess, 63.0ms inference, 0.0ms loss, 0.9ms postprocess per image
+```text
+Setting batch=1 input of shape (1, 3, 640, 640)
+```
 
+```text
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 2044.0±671.6 MB/s, size: 54.0 KB)
+```
 
-    PyTorch FP32 | mAP50-95, mAP50: (0.6021594695244445, 0.816949552098067)
+```text
+val: Scanning /Users/yegor/datasets/coco8/labels/val.cache... 4 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 4/4 3.4Mit/s 0.0s
+```
 
+```text
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 75% ━━━━━━━━━─── 3/4 8.0it/s 0.1s<0.1s
+```
 
-    Ultralytics 8.4.244 🚀 Python-3.12.13 torch-2.15.0 CPU (Apple M2)
+```text
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 4/4 26.3it/s 0.2s
+```
 
+```text
+                   all          4         17       0.75      0.766      0.964      0.678
+```
 
-    Loading /Users/yegor/lab2-local/lr2/yolov10n_fp32.onnx for ONNX Runtime inference...
+```text
+Speed: 0.9ms preprocess, 31.0ms inference, 0.0ms loss, 1.8ms postprocess per image
+```
 
+```text
+ONNX INT8 | mAP50-95, mAP50: (0.6782212850558047, 0.9644416054508677)
+```
 
-    Using ONNX Runtime 1.32.0 with CPUExecutionProvider
 
-
-    Setting batch=1 input of shape (1, 3, 640, 640)
-
-
-    [34m[1mval: [0mFast image access ✅ (ping: 0.0±0.0 ms, read: 2089.4±628.5 MB/s, size: 54.0 KB)
-
-
-    [K[34m[1mval: [0mScanning /Users/yegor/datasets/coco8/labels/val.cache... 4 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 4/4 3.4Mit/s 0.0s
-
-    
-
-
-    [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 75% ━━━━━━━━━─── 3/4 7.6it/s 0.1s<0.1s
-
-    [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 4/4 25.3it/s 0.2s
-
-    
-
-
-                       all          4         17      0.901       0.64      0.817      0.602
-
-
-    Speed: 1.1ms preprocess, 32.9ms inference, 0.0ms loss, 2.3ms postprocess per image
-
-
-    ONNX FP32 | mAP50-95, mAP50: (0.6021594695244445, 0.816949552098067)
-
-
-    Ultralytics 8.4.244 🚀 Python-3.12.13 torch-2.15.0 CPU (Apple M2)
-
-
-    Loading /Users/yegor/lab2-local/lr2/yolov10n_fp16.onnx for ONNX Runtime inference...
-
-
-    Using ONNX Runtime 1.32.0 with CPUExecutionProvider
-
-
-    Setting batch=1 input of shape (1, 3, 640, 640)
-
-
-    [34m[1mval: [0mFast image access ✅ (ping: 0.0±0.0 ms, read: 916.5±453.0 MB/s, size: 54.0 KB)
-
-
-    [K[34m[1mval: [0mScanning /Users/yegor/datasets/coco8/labels/val.cache... 4 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 4/4 2.1Mit/s 0.0s
-
-    
-
-
-    [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 75% ━━━━━━━━━─── 3/4 7.4it/s 0.1s<0.1s
-
-    [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 4/4 23.5it/s 0.2s
-
-    
-
-
-                       all          4         17      0.569      0.832      0.817      0.602
-
-
-    Speed: 0.6ms preprocess, 36.7ms inference, 0.0ms loss, 1.8ms postprocess per image
-
-
-    ONNX FP16 | mAP50-95, mAP50: (0.6021558285151823, 0.816949552098067)
-
-
-    Ultralytics 8.4.244 🚀 Python-3.12.13 torch-2.15.0 CPU (Apple M2)
-
-
-    Loading /Users/yegor/lab2-local/lr2/yolov10n_int8.onnx for ONNX Runtime inference...
-
-
-    Using ONNX Runtime 1.32.0 with CPUExecutionProvider
-
-
-    Setting batch=1 input of shape (1, 3, 640, 640)
-
-
-    [34m[1mval: [0mFast image access ✅ (ping: 0.0±0.0 ms, read: 2044.0±671.6 MB/s, size: 54.0 KB)
-
-
-    [K[34m[1mval: [0mScanning /Users/yegor/datasets/coco8/labels/val.cache... 4 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 4/4 3.4Mit/s 0.0s
-
-    
-
-
-    [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 75% ━━━━━━━━━─── 3/4 8.0it/s 0.1s<0.1s
-
-    [K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 4/4 26.3it/s 0.2s
-
-    
-
-
-                       all          4         17       0.75      0.766      0.964      0.678
-
-
-    Speed: 0.9ms preprocess, 31.0ms inference, 0.0ms loss, 1.8ms postprocess per image
-
-
-    ONNX INT8 | mAP50-95, mAP50: (0.6782212850558047, 0.9644416054508677)
-
+## Ячейка 39
 
 ## 8. Эксперимент 5: собственная методика измерения
 
@@ -1311,7 +1520,7 @@ $\sigma=\sqrt{\frac1n\sum_i(t_i-\bar t)^2}$ (ddof=0).
 систематически изменить результаты целой серии. При расхождении не приписывайте разницу реализации функции,
 пока не исключены изменения условий.
 
-
+## Ячейка 40
 
 ```python
 # TODO 2: реализуйте измерение времени и расчёт статистик.
@@ -1331,9 +1540,10 @@ def benchmark(fn, warmup=3, n=30):
     mean = float(np.mean(times))
     std = float(np.std(times, ddof=0))
     return {"median": float(median), "mean": float(mean), "std": float(std)}
-
 ```
 
+
+## Ячейка 41
 
 ```python
 try:
@@ -1375,28 +1585,34 @@ try:
         gc.collect()
 except NotImplementedError as e:
     print("TODO 2 ещё не выполнен:", e)
-
 ```
 
-    ONNX FP32 bench медиана серий=97.34 мс, разброс=0.1%
-    ONNX FP32 benchmark медиана серий=97.29 мс, разброс=0.1%
-    Разница помощников: 0.0%; объясните её с учётом разброса.
+```text
+ONNX FP32 bench медиана серий=97.34 мс, разброс=0.1%
+ONNX FP32 benchmark медиана серий=97.29 мс, разброс=0.1%
+Разница помощников: 0.0%; объясните её с учётом разброса.
+```
+
+```text
+ONNX FP16 bench медиана серий=99.50 мс, разброс=0.1%
+ONNX FP16 benchmark медиана серий=99.52 мс, разброс=0.1%
+Разница помощников: 0.0%; объясните её с учётом разброса.
+```
+
+```text
+ONNX INT8 bench медиана серий=45.55 мс, разброс=0.1%
+ONNX INT8 benchmark медиана серий=45.55 мс, разброс=0.1%
+Разница помощников: 0.0%; объясните её с учётом разброса.
+```
 
 
-    ONNX FP16 bench медиана серий=99.50 мс, разброс=0.1%
-    ONNX FP16 benchmark медиана серий=99.52 мс, разброс=0.1%
-    Разница помощников: 0.0%; объясните её с учётом разброса.
-
-
-    ONNX INT8 bench медиана серий=45.55 мс, разброс=0.1%
-    ONNX INT8 benchmark медиана серий=45.55 мс, разброс=0.1%
-    Разница помощников: 0.0%; объясните её с учётом разброса.
-
+## Ячейка 42
 
 #### Ответ: эксперимент 5
 
 Разогрев убирает из замеров стоимость первого вызова. Первый прогон платит за инициализацию операторов, выделение рабочих буферов и прогрев кэшей процессора, и без прогрева эта цена попадает в среднее. Медиана нужна как характеристика, устойчивая к выбросам: отдельные паузы от фоновой нагрузки на неё почти не влияют. Среднее, наоборот, учитывает каждый замер, поэтому при асимметричном распределении медиана и среднее расходятся, а стандартное отклонение при ddof=0 показывает ширину распределения. В нашем запуске реализация benchmark из ячейки 34 совпала с готовым bench: для FP32 медианы серий равны 97,29 и 97,34 мс, разница 0,0%. Разброс медиан по четырём сериям у всех трёх форматов составил 0,1%, далеко ниже учебного порога 10%, замеры можно считать устойчивыми.
 
+## Ячейка 43
 
 ## 9. Итоговая таблица
 
@@ -1407,7 +1623,7 @@ mAP каждой модели. Повторные серии раздела 8 и
 хотя вычисления после загрузки выполняются в FP32. Поэтому размер этого файла
 не равен объёму массива весов в формате FP32.
 
-
+## Ячейка 44
 
 ```python
 import json
@@ -1430,24 +1646,24 @@ summary = {"versions": {"python": sys.version, "torch": torch.__version__,
            "device": DEVICE, "threads": THREADS, "rows": rows, "metrics": metrics}
 (ARTIFACT_DIR / "results.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2),
                                            encoding="utf-8")
-
 ```
 
-    Выполнение         |  Файл, МБ |        мс |  mAP50-95 |    mAP50
-    PyTorch FP32       |      5.86 |     65.57 |    0.6022 |   0.8169
-    ONNX FP32          |      9.43 |     97.42 |    0.6022 |   0.8169
-    ONNX FP16          |      4.77 |     99.60 |    0.6022 |   0.8169
-    ONNX INT8          |      2.94 |     45.63 |    0.6782 |   0.9644
-    ONNX FP16: сжатие 1.98×; снижение mAP +0.0000, или +0.00 п.п.
-    ONNX INT8: сжатие 3.20×; снижение mAP -0.0761, или -7.61 п.п.
+```text
+Выполнение         |  Файл, МБ |        мс |  mAP50-95 |    mAP50
+PyTorch FP32       |      5.86 |     65.57 |    0.6022 |   0.8169
+ONNX FP32          |      9.43 |     97.42 |    0.6022 |   0.8169
+ONNX FP16          |      4.77 |     99.60 |    0.6022 |   0.8169
+ONNX INT8          |      2.94 |     45.63 |    0.6782 |   0.9644
+ONNX FP16: сжатие 1.98×; снижение mAP +0.0000, или +0.00 п.п.
+ONNX INT8: сжатие 3.20×; снижение mAP -0.0761, или -7.61 п.п.
+```
+
+```text
+842
+```
 
 
-
-
-
-    842
-
-
+## Ячейка 45
 
 **Выводы сформулируйте по собственным измерениям:**
 
@@ -1459,6 +1675,7 @@ summary = {"versions": {"python": sys.version, "torch": torch.__version__,
 5. Какой формат вы выбрали бы для своего CPU и для устройства с NPU?
    Для NPU укажите, какие дополнительные измерения и проверки совместимости потребуются.
 
+## Ячейка 46
 
 #### Выводы по собственным измерениям
 
@@ -1468,6 +1685,7 @@ summary = {"versions": {"python": sys.version, "torch": torch.__version__,
 4. Ограничения. Калибровка выполнена на 4 train изображениях COCO8, оценка на 4 val изображениях с 17 объектами. На таком объёме можно проверить конвейер и получить порядок величин, но надёжных выводов о качестве форматов не построить и на другие данные их не перенести. Для содержательного сравнения нужна большая выборка, например COCO val2017 на 5000 изображений, не участвовавшая в калибровке.
 5. Выбор для практики. Для этого CPU при подтверждённом качестве на большой выборке логичен INT8: он одновременно самый маленький и самый быстрый. Без такой проверки ставить его нельзя, потому что маленький val здесь качество не гарантирует. FP16 на CPU смысла не имеет: время то же, что у FP32, mAP то же, выигрыш только в размере файла. Для устройства с NPU одного замера на CPU недостаточно. Нужно проверить, какие операции INT8 и FP16 компилятор NPU поддерживает нативно, а какие отвалятся на CPU через фолбэк, сколько занимает компиляция графа, и измерить скорость, потребление энергии и mAP уже на самом устройстве.
 
+## Ячейка 47
 
 ## 10. Контрольные вопросы
 
@@ -1485,6 +1703,7 @@ summary = {"versions": {"python": sys.version, "torch": torch.__version__,
 11. Почему общая косинусная близость выходов не заменяет оценку детектора?
 12. Чем размер файла отличается от объёма весов и объёма памяти, необходимого для выполнения модели?
 
+## Ячейка 48
 
 #### Ответы на контрольные вопросы
 
@@ -1501,6 +1720,7 @@ summary = {"versions": {"python": sys.version, "torch": torch.__version__,
 11. Косинусная близость по всему плотному выходу в основном меряет большие числа, то есть координаты рамок. Детектор же работает иначе: берёт максимум по классам, режет по порогу уверенности, душит дубликаты через NMS и только потом сравнивается с разметкой по IoU. Маленькое изменение уверенности у порога может убрать или добавить целый объект, а косинус выходного тензора это почти не заметит.
 12. Размер файла, объём весов и память выполнения это три разные величины. Файл это то, что лежит на диске: веса плюс описание графа и служебные записи. Объём весов это только числа параметров, умноженные на размер формата; для FP32 нашей модели это 11,10 МБ. Память на этапе выполнения больше обоих: туда ложатся активации каждого слоя, временные буферы операторов и сама среда исполнения. Поэтому файл можно ужать в 3 раза, а рабочее потребление устройства упадёт меньше.
 
+## Ячейка 49
 
 ## 11. Дополнительные задания — по выбору
 
@@ -1526,4 +1746,3 @@ summary = {"versions": {"python": sys.version, "torch": torch.__version__,
 [квантование ONNX](https://onnxruntime.ai/docs/how-to/quantization.html),
 [PyTorch](https://docs.pytorch.org/docs/stable/quantization-support.html),
 [Ultralytics export](https://docs.ultralytics.com/modes/export).
-

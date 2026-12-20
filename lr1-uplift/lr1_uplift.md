@@ -1,8 +1,9 @@
+## Ячейка 1
+
 # Лабораторная работа №1
 #Uplift modeling
 
-
-
+## Ячейка 2
 
 ```python
 # Локальный запуск в отдельном venv (Python 3.12, macOS).
@@ -11,8 +12,12 @@ import sys
 print(sys.version)
 ```
 
-    3.12.13 (main, Apr 14 2026, 14:33:40) [Clang 22.1.3 ]
+```text
+3.12.13 (main, Apr 14 2026, 14:33:40) [Clang 22.1.3 ]
+```
 
+
+## Ячейка 3
 
 # Load data
 
@@ -31,6 +36,7 @@ print(sys.version)
 - `gender` - customer gender
 - `age` - customer age
 
+## Ячейка 4
 
 ```python
 # В оригинале здесь монтировался Google Drive. Локально данные лежат рядом,
@@ -43,13 +49,12 @@ DATA_DIR.mkdir(parents=True, exist_ok=True)
 DATA_DIR
 ```
 
+```text
+PosixPath('/Users/yegor/lr1-local/data')
+```
 
 
-
-    PosixPath('/Users/yegor/lr1-local/data')
-
-
-
+## Ячейка 5
 
 ```python
 # Если csv ещё нет, распаковываем локальный архив archive_uplift.zip.
@@ -65,14 +70,19 @@ if not csv_path.exists():
 print(csv_path, csv_path.stat().st_size // 10**6, "MB")
 ```
 
-    /Users/yegor/lr1-local/data/lenta.csv 573 MB
+```text
+/Users/yegor/lr1-local/data/lenta.csv 573 MB
+```
 
 
+## Ячейка 6
 
 ```python
 path = str(DATA_DIR / "lenta.csv")
 ```
 
+
+## Ячейка 7
 
 ```python
 import pandas as pd
@@ -81,753 +91,405 @@ data = pd.read_csv(path)
 ```
 
 
+## Ячейка 8
+
 ```python
 data.head()
 ```
 
+```text
+   CardHolder   age  cheque_count_12m_g20  cheque_count_12m_g21  \
+0    16095858  47.0                   3.0                  22.0   
+1    15906620  57.0                   1.0                   0.0   
+2    16495466  38.0                   7.0                   0.0   
+3    16570217  65.0                   6.0                   3.0   
+4    16346871  61.0                   0.0                   1.0   
+
+   cheque_count_12m_g25  cheque_count_12m_g32  cheque_count_12m_g33  \
+0                  19.0                   3.0                  28.0   
+1                   2.0                   1.0                   1.0   
+2                  15.0                   4.0                   9.0   
+3                  25.0                   2.0                  10.0   
+4                   2.0                   0.0                   2.0   
+
+   cheque_count_12m_g38  cheque_count_12m_g39  cheque_count_12m_g41  ...  \
+0                   8.0                   7.0                   6.0  ...   
+1                   1.0                   0.0                   1.0  ...   
+2                   5.0                   9.0                  14.0  ...   
+3                  14.0                  11.0                   8.0  ...   
+4                   1.0                   0.0                   3.0  ...   
+
+   sale_sum_6m_g24  sale_sum_6m_g25  sale_sum_6m_g26  sale_sum_6m_g32  \
+0          3141.25           356.67           237.25           283.84   
+1           113.39            62.69            58.71            87.01   
+2          1239.19           533.46            83.37           593.13   
+3           139.68          1849.91           360.40           175.73   
+4           226.98           168.05           461.37             0.00   
+
+   sale_sum_6m_g33  sale_sum_6m_g44  sale_sum_6m_g54  \
+0          3648.23          1195.37           535.42   
+1           179.83             0.00           122.98   
+2          1217.43          1336.83          3709.82   
+3           496.73           172.58          1246.21   
+4           237.93           225.51           995.27   
+
+   stdev_days_between_visits_15d  stdev_discount_depth_15d  \
+0                         1.7078                    0.2798   
+1                         0.0000                    0.0000   
+2                         0.0000                       NaN   
+3                         0.0000                    0.0000   
+4                         1.4142                    0.3495   
+
+   stdev_discount_depth_1m  
+0                   0.3008  
+1                   0.0000  
+2                   0.0803  
+3                   0.0000  
+4                   0.3495  
+
+[5 rows x 196 columns]
+```
 
 
-
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
-<table border="1" class="dataframe">
-  <thead>
-    <tr style="text-align: right;">
-      <th></th>
-      <th>CardHolder</th>
-      <th>age</th>
-      <th>cheque_count_12m_g20</th>
-      <th>cheque_count_12m_g21</th>
-      <th>cheque_count_12m_g25</th>
-      <th>cheque_count_12m_g32</th>
-      <th>cheque_count_12m_g33</th>
-      <th>cheque_count_12m_g38</th>
-      <th>cheque_count_12m_g39</th>
-      <th>cheque_count_12m_g41</th>
-      <th>...</th>
-      <th>sale_sum_6m_g24</th>
-      <th>sale_sum_6m_g25</th>
-      <th>sale_sum_6m_g26</th>
-      <th>sale_sum_6m_g32</th>
-      <th>sale_sum_6m_g33</th>
-      <th>sale_sum_6m_g44</th>
-      <th>sale_sum_6m_g54</th>
-      <th>stdev_days_between_visits_15d</th>
-      <th>stdev_discount_depth_15d</th>
-      <th>stdev_discount_depth_1m</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <th>0</th>
-      <td>16095858</td>
-      <td>47.0</td>
-      <td>3.0</td>
-      <td>22.0</td>
-      <td>19.0</td>
-      <td>3.0</td>
-      <td>28.0</td>
-      <td>8.0</td>
-      <td>7.0</td>
-      <td>6.0</td>
-      <td>...</td>
-      <td>3141.25</td>
-      <td>356.67</td>
-      <td>237.25</td>
-      <td>283.84</td>
-      <td>3648.23</td>
-      <td>1195.37</td>
-      <td>535.42</td>
-      <td>1.7078</td>
-      <td>0.2798</td>
-      <td>0.3008</td>
-    </tr>
-    <tr>
-      <th>1</th>
-      <td>15906620</td>
-      <td>57.0</td>
-      <td>1.0</td>
-      <td>0.0</td>
-      <td>2.0</td>
-      <td>1.0</td>
-      <td>1.0</td>
-      <td>1.0</td>
-      <td>0.0</td>
-      <td>1.0</td>
-      <td>...</td>
-      <td>113.39</td>
-      <td>62.69</td>
-      <td>58.71</td>
-      <td>87.01</td>
-      <td>179.83</td>
-      <td>0.00</td>
-      <td>122.98</td>
-      <td>0.0000</td>
-      <td>0.0000</td>
-      <td>0.0000</td>
-    </tr>
-    <tr>
-      <th>2</th>
-      <td>16495466</td>
-      <td>38.0</td>
-      <td>7.0</td>
-      <td>0.0</td>
-      <td>15.0</td>
-      <td>4.0</td>
-      <td>9.0</td>
-      <td>5.0</td>
-      <td>9.0</td>
-      <td>14.0</td>
-      <td>...</td>
-      <td>1239.19</td>
-      <td>533.46</td>
-      <td>83.37</td>
-      <td>593.13</td>
-      <td>1217.43</td>
-      <td>1336.83</td>
-      <td>3709.82</td>
-      <td>0.0000</td>
-      <td>NaN</td>
-      <td>0.0803</td>
-    </tr>
-    <tr>
-      <th>3</th>
-      <td>16570217</td>
-      <td>65.0</td>
-      <td>6.0</td>
-      <td>3.0</td>
-      <td>25.0</td>
-      <td>2.0</td>
-      <td>10.0</td>
-      <td>14.0</td>
-      <td>11.0</td>
-      <td>8.0</td>
-      <td>...</td>
-      <td>139.68</td>
-      <td>1849.91</td>
-      <td>360.40</td>
-      <td>175.73</td>
-      <td>496.73</td>
-      <td>172.58</td>
-      <td>1246.21</td>
-      <td>0.0000</td>
-      <td>0.0000</td>
-      <td>0.0000</td>
-    </tr>
-    <tr>
-      <th>4</th>
-      <td>16346871</td>
-      <td>61.0</td>
-      <td>0.0</td>
-      <td>1.0</td>
-      <td>2.0</td>
-      <td>0.0</td>
-      <td>2.0</td>
-      <td>1.0</td>
-      <td>0.0</td>
-      <td>3.0</td>
-      <td>...</td>
-      <td>226.98</td>
-      <td>168.05</td>
-      <td>461.37</td>
-      <td>0.00</td>
-      <td>237.93</td>
-      <td>225.51</td>
-      <td>995.27</td>
-      <td>1.4142</td>
-      <td>0.3495</td>
-      <td>0.3495</td>
-    </tr>
-  </tbody>
-</table>
-<p>5 rows × 196 columns</p>
-</div>
-
-
-
+## Ячейка 9
 
 ```python
 print(f"Dataset features shape: {data.shape}")
-
 ```
 
-    Dataset features shape: (687029, 196)
+```text
+Dataset features shape: (687029, 196)
+```
 
 
+## Ячейка 10
 
 ```python
 data.columns.values.tolist ()
 ```
 
+```text
+['CardHolder',
+ 'age',
+ 'cheque_count_12m_g20',
+ 'cheque_count_12m_g21',
+ 'cheque_count_12m_g25',
+ 'cheque_count_12m_g32',
+ 'cheque_count_12m_g33',
+ 'cheque_count_12m_g38',
+ 'cheque_count_12m_g39',
+ 'cheque_count_12m_g41',
+ 'cheque_count_12m_g42',
+ 'cheque_count_12m_g45',
+ 'cheque_count_12m_g46',
+ 'cheque_count_12m_g48',
+ 'cheque_count_12m_g52',
+ 'cheque_count_12m_g56',
+ 'cheque_count_12m_g57',
+ 'cheque_count_12m_g58',
+ 'cheque_count_12m_g79',
+ 'cheque_count_3m_g20',
+ 'cheque_count_3m_g21',
+ 'cheque_count_3m_g25',
+ 'cheque_count_3m_g42',
+ 'cheque_count_3m_g45',
+ 'cheque_count_3m_g52',
+ 'cheque_count_3m_g56',
+ 'cheque_count_3m_g57',
+ 'cheque_count_3m_g79',
+ 'cheque_count_6m_g20',
+ 'cheque_count_6m_g21',
+ 'cheque_count_6m_g25',
+ 'cheque_count_6m_g32',
+ 'cheque_count_6m_g33',
+ 'cheque_count_6m_g38',
+ 'cheque_count_6m_g39',
+ 'cheque_count_6m_g40',
+ 'cheque_count_6m_g41',
+ 'cheque_count_6m_g42',
+ 'cheque_count_6m_g45',
+ 'cheque_count_6m_g46',
+ 'cheque_count_6m_g48',
+ 'cheque_count_6m_g52',
+ 'cheque_count_6m_g56',
+ 'cheque_count_6m_g57',
+ 'cheque_count_6m_g58',
+ 'cheque_count_6m_g79',
+ 'children',
+ 'crazy_purchases_cheque_count_12m',
+ 'crazy_purchases_cheque_count_1m',
+ 'crazy_purchases_cheque_count_3m',
+ 'crazy_purchases_cheque_count_6m',
+ 'crazy_purchases_goods_count_12m',
+ 'crazy_purchases_goods_count_6m',
+ 'disc_sum_6m_g34',
+ 'food_share_15d',
+ 'food_share_1m',
+ 'gender',
+ 'group',
+ 'k_var_cheque_15d',
+ 'k_var_cheque_3m',
+ 'k_var_cheque_category_width_15d',
+ 'k_var_cheque_group_width_15d',
+ 'k_var_count_per_cheque_15d_g24',
+ 'k_var_count_per_cheque_15d_g34',
+ 'k_var_count_per_cheque_1m_g24',
+ 'k_var_count_per_cheque_1m_g27',
+ 'k_var_count_per_cheque_1m_g34',
+ 'k_var_count_per_cheque_1m_g44',
+ 'k_var_count_per_cheque_1m_g49',
+ 'k_var_count_per_cheque_3m_g24',
+ 'k_var_count_per_cheque_3m_g27',
+ 'k_var_count_per_cheque_3m_g32',
+ 'k_var_count_per_cheque_3m_g34',
+ 'k_var_count_per_cheque_3m_g41',
+ 'k_var_count_per_cheque_3m_g44',
+ 'k_var_count_per_cheque_6m_g24',
+ 'k_var_count_per_cheque_6m_g27',
+ 'k_var_count_per_cheque_6m_g32',
+ 'k_var_count_per_cheque_6m_g44',
+ 'k_var_days_between_visits_15d',
+ 'k_var_days_between_visits_1m',
+ 'k_var_days_between_visits_3m',
+ 'k_var_disc_per_cheque_15d',
+ 'k_var_disc_share_12m_g32',
+ 'k_var_disc_share_15d_g24',
+ 'k_var_disc_share_15d_g34',
+ 'k_var_disc_share_15d_g49',
+ 'k_var_disc_share_1m_g24',
+ 'k_var_disc_share_1m_g27',
+ 'k_var_disc_share_1m_g34',
+ 'k_var_disc_share_1m_g40',
+ 'k_var_disc_share_1m_g44',
+ 'k_var_disc_share_1m_g49',
+ 'k_var_disc_share_1m_g54',
+ 'k_var_disc_share_3m_g24',
+ 'k_var_disc_share_3m_g26',
+ 'k_var_disc_share_3m_g27',
+ 'k_var_disc_share_3m_g32',
+ 'k_var_disc_share_3m_g33',
+ 'k_var_disc_share_3m_g34',
+ 'k_var_disc_share_3m_g38',
+ 'k_var_disc_share_3m_g40',
+ 'k_var_disc_share_3m_g41',
+ 'k_var_disc_share_3m_g44',
+ 'k_var_disc_share_3m_g46',
+ 'k_var_disc_share_3m_g48',
+ 'k_var_disc_share_3m_g49',
+ 'k_var_disc_share_3m_g54',
+ 'k_var_disc_share_6m_g24',
+ 'k_var_disc_share_6m_g27',
+ 'k_var_disc_share_6m_g32',
+ 'k_var_disc_share_6m_g34',
+ 'k_var_disc_share_6m_g44',
+ 'k_var_disc_share_6m_g46',
+ 'k_var_disc_share_6m_g49',
+ 'k_var_disc_share_6m_g54',
+ 'k_var_discount_depth_15d',
+ 'k_var_discount_depth_1m',
+ 'k_var_sku_per_cheque_15d',
+ 'k_var_sku_price_12m_g32',
+ 'k_var_sku_price_15d_g34',
+ 'k_var_sku_price_15d_g49',
+ 'k_var_sku_price_1m_g24',
+ 'k_var_sku_price_1m_g26',
+ 'k_var_sku_price_1m_g27',
+ 'k_var_sku_price_1m_g34',
+ 'k_var_sku_price_1m_g40',
+ 'k_var_sku_price_1m_g44',
+ 'k_var_sku_price_1m_g49',
+ 'k_var_sku_price_1m_g54',
+ 'k_var_sku_price_3m_g24',
+ 'k_var_sku_price_3m_g26',
+ 'k_var_sku_price_3m_g27',
+ 'k_var_sku_price_3m_g32',
+ 'k_var_sku_price_3m_g33',
+ 'k_var_sku_price_3m_g34',
+ 'k_var_sku_price_3m_g40',
+ 'k_var_sku_price_3m_g41',
+ 'k_var_sku_price_3m_g44',
+ 'k_var_sku_price_3m_g46',
+ 'k_var_sku_price_3m_g48',
+ 'k_var_sku_price_3m_g49',
+ 'k_var_sku_price_3m_g54',
+ 'k_var_sku_price_6m_g24',
+ 'k_var_sku_price_6m_g26',
+ 'k_var_sku_price_6m_g27',
+ 'k_var_sku_price_6m_g32',
+ 'k_var_sku_price_6m_g41',
+ 'k_var_sku_price_6m_g42',
+ 'k_var_sku_price_6m_g44',
+ 'k_var_sku_price_6m_g48',
+ 'k_var_sku_price_6m_g49',
+ 'main_format',
+ 'mean_discount_depth_15d',
+ 'months_from_register',
+ 'perdelta_days_between_visits_15_30d',
+ 'promo_share_15d',
+ 'response_att',
+ 'response_sms',
+ 'response_viber',
+ 'sale_count_12m_g32',
+ 'sale_count_12m_g33',
+ 'sale_count_12m_g49',
+ 'sale_count_12m_g54',
+ 'sale_count_12m_g57',
+ 'sale_count_3m_g24',
+ 'sale_count_3m_g33',
+ 'sale_count_3m_g57',
+ 'sale_count_6m_g24',
+ 'sale_count_6m_g25',
+ 'sale_count_6m_g32',
+ 'sale_count_6m_g33',
+ 'sale_count_6m_g44',
+ 'sale_count_6m_g54',
+ 'sale_count_6m_g57',
+ 'sale_sum_12m_g24',
+ 'sale_sum_12m_g25',
+ 'sale_sum_12m_g26',
+ 'sale_sum_12m_g27',
+ 'sale_sum_12m_g32',
+ 'sale_sum_12m_g44',
+ 'sale_sum_12m_g54',
+ 'sale_sum_3m_g24',
+ 'sale_sum_3m_g26',
+ 'sale_sum_3m_g32',
+ 'sale_sum_3m_g33',
+ 'sale_sum_6m_g24',
+ 'sale_sum_6m_g25',
+ 'sale_sum_6m_g26',
+ 'sale_sum_6m_g32',
+ 'sale_sum_6m_g33',
+ 'sale_sum_6m_g44',
+ 'sale_sum_6m_g54',
+ 'stdev_days_between_visits_15d',
+ 'stdev_discount_depth_15d',
+ 'stdev_discount_depth_1m']
+```
 
 
-
-    ['CardHolder',
-     'age',
-     'cheque_count_12m_g20',
-     'cheque_count_12m_g21',
-     'cheque_count_12m_g25',
-     'cheque_count_12m_g32',
-     'cheque_count_12m_g33',
-     'cheque_count_12m_g38',
-     'cheque_count_12m_g39',
-     'cheque_count_12m_g41',
-     'cheque_count_12m_g42',
-     'cheque_count_12m_g45',
-     'cheque_count_12m_g46',
-     'cheque_count_12m_g48',
-     'cheque_count_12m_g52',
-     'cheque_count_12m_g56',
-     'cheque_count_12m_g57',
-     'cheque_count_12m_g58',
-     'cheque_count_12m_g79',
-     'cheque_count_3m_g20',
-     'cheque_count_3m_g21',
-     'cheque_count_3m_g25',
-     'cheque_count_3m_g42',
-     'cheque_count_3m_g45',
-     'cheque_count_3m_g52',
-     'cheque_count_3m_g56',
-     'cheque_count_3m_g57',
-     'cheque_count_3m_g79',
-     'cheque_count_6m_g20',
-     'cheque_count_6m_g21',
-     'cheque_count_6m_g25',
-     'cheque_count_6m_g32',
-     'cheque_count_6m_g33',
-     'cheque_count_6m_g38',
-     'cheque_count_6m_g39',
-     'cheque_count_6m_g40',
-     'cheque_count_6m_g41',
-     'cheque_count_6m_g42',
-     'cheque_count_6m_g45',
-     'cheque_count_6m_g46',
-     'cheque_count_6m_g48',
-     'cheque_count_6m_g52',
-     'cheque_count_6m_g56',
-     'cheque_count_6m_g57',
-     'cheque_count_6m_g58',
-     'cheque_count_6m_g79',
-     'children',
-     'crazy_purchases_cheque_count_12m',
-     'crazy_purchases_cheque_count_1m',
-     'crazy_purchases_cheque_count_3m',
-     'crazy_purchases_cheque_count_6m',
-     'crazy_purchases_goods_count_12m',
-     'crazy_purchases_goods_count_6m',
-     'disc_sum_6m_g34',
-     'food_share_15d',
-     'food_share_1m',
-     'gender',
-     'group',
-     'k_var_cheque_15d',
-     'k_var_cheque_3m',
-     'k_var_cheque_category_width_15d',
-     'k_var_cheque_group_width_15d',
-     'k_var_count_per_cheque_15d_g24',
-     'k_var_count_per_cheque_15d_g34',
-     'k_var_count_per_cheque_1m_g24',
-     'k_var_count_per_cheque_1m_g27',
-     'k_var_count_per_cheque_1m_g34',
-     'k_var_count_per_cheque_1m_g44',
-     'k_var_count_per_cheque_1m_g49',
-     'k_var_count_per_cheque_3m_g24',
-     'k_var_count_per_cheque_3m_g27',
-     'k_var_count_per_cheque_3m_g32',
-     'k_var_count_per_cheque_3m_g34',
-     'k_var_count_per_cheque_3m_g41',
-     'k_var_count_per_cheque_3m_g44',
-     'k_var_count_per_cheque_6m_g24',
-     'k_var_count_per_cheque_6m_g27',
-     'k_var_count_per_cheque_6m_g32',
-     'k_var_count_per_cheque_6m_g44',
-     'k_var_days_between_visits_15d',
-     'k_var_days_between_visits_1m',
-     'k_var_days_between_visits_3m',
-     'k_var_disc_per_cheque_15d',
-     'k_var_disc_share_12m_g32',
-     'k_var_disc_share_15d_g24',
-     'k_var_disc_share_15d_g34',
-     'k_var_disc_share_15d_g49',
-     'k_var_disc_share_1m_g24',
-     'k_var_disc_share_1m_g27',
-     'k_var_disc_share_1m_g34',
-     'k_var_disc_share_1m_g40',
-     'k_var_disc_share_1m_g44',
-     'k_var_disc_share_1m_g49',
-     'k_var_disc_share_1m_g54',
-     'k_var_disc_share_3m_g24',
-     'k_var_disc_share_3m_g26',
-     'k_var_disc_share_3m_g27',
-     'k_var_disc_share_3m_g32',
-     'k_var_disc_share_3m_g33',
-     'k_var_disc_share_3m_g34',
-     'k_var_disc_share_3m_g38',
-     'k_var_disc_share_3m_g40',
-     'k_var_disc_share_3m_g41',
-     'k_var_disc_share_3m_g44',
-     'k_var_disc_share_3m_g46',
-     'k_var_disc_share_3m_g48',
-     'k_var_disc_share_3m_g49',
-     'k_var_disc_share_3m_g54',
-     'k_var_disc_share_6m_g24',
-     'k_var_disc_share_6m_g27',
-     'k_var_disc_share_6m_g32',
-     'k_var_disc_share_6m_g34',
-     'k_var_disc_share_6m_g44',
-     'k_var_disc_share_6m_g46',
-     'k_var_disc_share_6m_g49',
-     'k_var_disc_share_6m_g54',
-     'k_var_discount_depth_15d',
-     'k_var_discount_depth_1m',
-     'k_var_sku_per_cheque_15d',
-     'k_var_sku_price_12m_g32',
-     'k_var_sku_price_15d_g34',
-     'k_var_sku_price_15d_g49',
-     'k_var_sku_price_1m_g24',
-     'k_var_sku_price_1m_g26',
-     'k_var_sku_price_1m_g27',
-     'k_var_sku_price_1m_g34',
-     'k_var_sku_price_1m_g40',
-     'k_var_sku_price_1m_g44',
-     'k_var_sku_price_1m_g49',
-     'k_var_sku_price_1m_g54',
-     'k_var_sku_price_3m_g24',
-     'k_var_sku_price_3m_g26',
-     'k_var_sku_price_3m_g27',
-     'k_var_sku_price_3m_g32',
-     'k_var_sku_price_3m_g33',
-     'k_var_sku_price_3m_g34',
-     'k_var_sku_price_3m_g40',
-     'k_var_sku_price_3m_g41',
-     'k_var_sku_price_3m_g44',
-     'k_var_sku_price_3m_g46',
-     'k_var_sku_price_3m_g48',
-     'k_var_sku_price_3m_g49',
-     'k_var_sku_price_3m_g54',
-     'k_var_sku_price_6m_g24',
-     'k_var_sku_price_6m_g26',
-     'k_var_sku_price_6m_g27',
-     'k_var_sku_price_6m_g32',
-     'k_var_sku_price_6m_g41',
-     'k_var_sku_price_6m_g42',
-     'k_var_sku_price_6m_g44',
-     'k_var_sku_price_6m_g48',
-     'k_var_sku_price_6m_g49',
-     'main_format',
-     'mean_discount_depth_15d',
-     'months_from_register',
-     'perdelta_days_between_visits_15_30d',
-     'promo_share_15d',
-     'response_att',
-     'response_sms',
-     'response_viber',
-     'sale_count_12m_g32',
-     'sale_count_12m_g33',
-     'sale_count_12m_g49',
-     'sale_count_12m_g54',
-     'sale_count_12m_g57',
-     'sale_count_3m_g24',
-     'sale_count_3m_g33',
-     'sale_count_3m_g57',
-     'sale_count_6m_g24',
-     'sale_count_6m_g25',
-     'sale_count_6m_g32',
-     'sale_count_6m_g33',
-     'sale_count_6m_g44',
-     'sale_count_6m_g54',
-     'sale_count_6m_g57',
-     'sale_sum_12m_g24',
-     'sale_sum_12m_g25',
-     'sale_sum_12m_g26',
-     'sale_sum_12m_g27',
-     'sale_sum_12m_g32',
-     'sale_sum_12m_g44',
-     'sale_sum_12m_g54',
-     'sale_sum_3m_g24',
-     'sale_sum_3m_g26',
-     'sale_sum_3m_g32',
-     'sale_sum_3m_g33',
-     'sale_sum_6m_g24',
-     'sale_sum_6m_g25',
-     'sale_sum_6m_g26',
-     'sale_sum_6m_g32',
-     'sale_sum_6m_g33',
-     'sale_sum_6m_g44',
-     'sale_sum_6m_g54',
-     'stdev_days_between_visits_15d',
-     'stdev_discount_depth_15d',
-     'stdev_discount_depth_1m']
-
-
+## Ячейка 11
 
 Описание датасета моно найти по ссылке https://www.uplift-modeling.com/en/latest/api/datasets/fetch_lenta.html
 
+## Ячейка 12
+
 #  EDA
 
+## Ячейка 13
 
 ```python
 pd.concat([data.head(), data.tail()])  # в оригинале было data.head().append(...), append удалён в pandas 2.x
 ```
 
+```text
+        CardHolder   age  cheque_count_12m_g20  cheque_count_12m_g21  \
+0         16095858  47.0                   3.0                  22.0   
+1         15906620  57.0                   1.0                   0.0   
+2         16495466  38.0                   7.0                   0.0   
+3         16570217  65.0                   6.0                   3.0   
+4         16346871  61.0                   0.0                   1.0   
+687024    15705403  35.0                   0.0                   0.0   
+687025    16586008  33.0                   0.0                   0.0   
+687026    15693616  36.0                   0.0                   0.0   
+687027    15915514  37.0                   0.0                   1.0   
+687028    15817354  40.0                   0.0                   1.0   
+
+        cheque_count_12m_g25  cheque_count_12m_g32  cheque_count_12m_g33  \
+0                       19.0                   3.0                  28.0   
+1                        2.0                   1.0                   1.0   
+2                       15.0                   4.0                   9.0   
+3                       25.0                   2.0                  10.0   
+4                        2.0                   0.0                   2.0   
+687024                   4.0                   0.0                   2.0   
+687025                   0.0                   0.0                   0.0   
+687026                   3.0                   0.0                   0.0   
+687027                   2.0                   0.0                   0.0   
+687028                   0.0                   0.0                   2.0   
+
+        cheque_count_12m_g38  cheque_count_12m_g39  cheque_count_12m_g41  ...  \
+0                        8.0                   7.0                   6.0  ...   
+1                        1.0                   0.0                   1.0  ...   
+2                        5.0                   9.0                  14.0  ...   
+3                       14.0                  11.0                   8.0  ...   
+4                        1.0                   0.0                   3.0  ...   
+687024                   0.0                   1.0                   0.0  ...   
+687025                   0.0                   0.0                   0.0  ...   
+687026                   0.0                   0.0                   1.0  ...   
+687027                   0.0                   0.0                   0.0  ...   
+687028                   0.0                   0.0                   2.0  ...   
+
+        sale_sum_6m_g24  sale_sum_6m_g25  sale_sum_6m_g26  sale_sum_6m_g32  \
+0               3141.25           356.67           237.25           283.84   
+1                113.39            62.69            58.71            87.01   
+2               1239.19           533.46            83.37           593.13   
+3                139.68          1849.91           360.40           175.73   
+4                226.98           168.05           461.37             0.00   
+687024           550.09           669.33           111.87             0.00   
+687025             0.00             0.00             0.00             0.00   
+687026             0.00             0.00             0.00             0.00   
+687027             0.00            46.72             0.00             0.00   
+687028           290.01             0.00             0.00             0.00   
+
+        sale_sum_6m_g33  sale_sum_6m_g44  sale_sum_6m_g54  \
+0               3648.23          1195.37           535.42   
+1                179.83             0.00           122.98   
+2               1217.43          1336.83          3709.82   
+3                496.73           172.58          1246.21   
+4                237.93           225.51           995.27   
+687024           330.96          1173.84           119.99   
+687025             0.00             0.00            28.01   
+687026             0.00           449.01             0.00   
+687027             0.00             0.00             0.00   
+687028           228.47           752.32           596.86   
+
+        stdev_days_between_visits_15d  stdev_discount_depth_15d  \
+0                              1.7078                    0.2798   
+1                              0.0000                    0.0000   
+2                              0.0000                       NaN   
+3                              0.0000                    0.0000   
+4                              1.4142                    0.3495   
+687024                         2.6458                    0.3646   
+687025                         0.0000                    0.0000   
+687026                         0.0000                       NaN   
+687027                         0.0000                       NaN   
+687028                         0.0000                    0.0000   
+
+        stdev_discount_depth_1m  
+0                        0.3008  
+1                        0.0000  
+2                        0.0803  
+3                        0.0000  
+4                        0.3495  
+687024                   0.3282  
+687025                   0.0000  
+687026                      NaN  
+687027                      NaN  
+687028                   0.0000  
+
+[10 rows x 196 columns]
+```
 
 
-
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
-<table border="1" class="dataframe">
-  <thead>
-    <tr style="text-align: right;">
-      <th></th>
-      <th>CardHolder</th>
-      <th>age</th>
-      <th>cheque_count_12m_g20</th>
-      <th>cheque_count_12m_g21</th>
-      <th>cheque_count_12m_g25</th>
-      <th>cheque_count_12m_g32</th>
-      <th>cheque_count_12m_g33</th>
-      <th>cheque_count_12m_g38</th>
-      <th>cheque_count_12m_g39</th>
-      <th>cheque_count_12m_g41</th>
-      <th>...</th>
-      <th>sale_sum_6m_g24</th>
-      <th>sale_sum_6m_g25</th>
-      <th>sale_sum_6m_g26</th>
-      <th>sale_sum_6m_g32</th>
-      <th>sale_sum_6m_g33</th>
-      <th>sale_sum_6m_g44</th>
-      <th>sale_sum_6m_g54</th>
-      <th>stdev_days_between_visits_15d</th>
-      <th>stdev_discount_depth_15d</th>
-      <th>stdev_discount_depth_1m</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <th>0</th>
-      <td>16095858</td>
-      <td>47.0</td>
-      <td>3.0</td>
-      <td>22.0</td>
-      <td>19.0</td>
-      <td>3.0</td>
-      <td>28.0</td>
-      <td>8.0</td>
-      <td>7.0</td>
-      <td>6.0</td>
-      <td>...</td>
-      <td>3141.25</td>
-      <td>356.67</td>
-      <td>237.25</td>
-      <td>283.84</td>
-      <td>3648.23</td>
-      <td>1195.37</td>
-      <td>535.42</td>
-      <td>1.7078</td>
-      <td>0.2798</td>
-      <td>0.3008</td>
-    </tr>
-    <tr>
-      <th>1</th>
-      <td>15906620</td>
-      <td>57.0</td>
-      <td>1.0</td>
-      <td>0.0</td>
-      <td>2.0</td>
-      <td>1.0</td>
-      <td>1.0</td>
-      <td>1.0</td>
-      <td>0.0</td>
-      <td>1.0</td>
-      <td>...</td>
-      <td>113.39</td>
-      <td>62.69</td>
-      <td>58.71</td>
-      <td>87.01</td>
-      <td>179.83</td>
-      <td>0.00</td>
-      <td>122.98</td>
-      <td>0.0000</td>
-      <td>0.0000</td>
-      <td>0.0000</td>
-    </tr>
-    <tr>
-      <th>2</th>
-      <td>16495466</td>
-      <td>38.0</td>
-      <td>7.0</td>
-      <td>0.0</td>
-      <td>15.0</td>
-      <td>4.0</td>
-      <td>9.0</td>
-      <td>5.0</td>
-      <td>9.0</td>
-      <td>14.0</td>
-      <td>...</td>
-      <td>1239.19</td>
-      <td>533.46</td>
-      <td>83.37</td>
-      <td>593.13</td>
-      <td>1217.43</td>
-      <td>1336.83</td>
-      <td>3709.82</td>
-      <td>0.0000</td>
-      <td>NaN</td>
-      <td>0.0803</td>
-    </tr>
-    <tr>
-      <th>3</th>
-      <td>16570217</td>
-      <td>65.0</td>
-      <td>6.0</td>
-      <td>3.0</td>
-      <td>25.0</td>
-      <td>2.0</td>
-      <td>10.0</td>
-      <td>14.0</td>
-      <td>11.0</td>
-      <td>8.0</td>
-      <td>...</td>
-      <td>139.68</td>
-      <td>1849.91</td>
-      <td>360.40</td>
-      <td>175.73</td>
-      <td>496.73</td>
-      <td>172.58</td>
-      <td>1246.21</td>
-      <td>0.0000</td>
-      <td>0.0000</td>
-      <td>0.0000</td>
-    </tr>
-    <tr>
-      <th>4</th>
-      <td>16346871</td>
-      <td>61.0</td>
-      <td>0.0</td>
-      <td>1.0</td>
-      <td>2.0</td>
-      <td>0.0</td>
-      <td>2.0</td>
-      <td>1.0</td>
-      <td>0.0</td>
-      <td>3.0</td>
-      <td>...</td>
-      <td>226.98</td>
-      <td>168.05</td>
-      <td>461.37</td>
-      <td>0.00</td>
-      <td>237.93</td>
-      <td>225.51</td>
-      <td>995.27</td>
-      <td>1.4142</td>
-      <td>0.3495</td>
-      <td>0.3495</td>
-    </tr>
-    <tr>
-      <th>687024</th>
-      <td>15705403</td>
-      <td>35.0</td>
-      <td>0.0</td>
-      <td>0.0</td>
-      <td>4.0</td>
-      <td>0.0</td>
-      <td>2.0</td>
-      <td>0.0</td>
-      <td>1.0</td>
-      <td>0.0</td>
-      <td>...</td>
-      <td>550.09</td>
-      <td>669.33</td>
-      <td>111.87</td>
-      <td>0.00</td>
-      <td>330.96</td>
-      <td>1173.84</td>
-      <td>119.99</td>
-      <td>2.6458</td>
-      <td>0.3646</td>
-      <td>0.3282</td>
-    </tr>
-    <tr>
-      <th>687025</th>
-      <td>16586008</td>
-      <td>33.0</td>
-      <td>0.0</td>
-      <td>0.0</td>
-      <td>0.0</td>
-      <td>0.0</td>
-      <td>0.0</td>
-      <td>0.0</td>
-      <td>0.0</td>
-      <td>0.0</td>
-      <td>...</td>
-      <td>0.00</td>
-      <td>0.00</td>
-      <td>0.00</td>
-      <td>0.00</td>
-      <td>0.00</td>
-      <td>0.00</td>
-      <td>28.01</td>
-      <td>0.0000</td>
-      <td>0.0000</td>
-      <td>0.0000</td>
-    </tr>
-    <tr>
-      <th>687026</th>
-      <td>15693616</td>
-      <td>36.0</td>
-      <td>0.0</td>
-      <td>0.0</td>
-      <td>3.0</td>
-      <td>0.0</td>
-      <td>0.0</td>
-      <td>0.0</td>
-      <td>0.0</td>
-      <td>1.0</td>
-      <td>...</td>
-      <td>0.00</td>
-      <td>0.00</td>
-      <td>0.00</td>
-      <td>0.00</td>
-      <td>0.00</td>
-      <td>449.01</td>
-      <td>0.00</td>
-      <td>0.0000</td>
-      <td>NaN</td>
-      <td>NaN</td>
-    </tr>
-    <tr>
-      <th>687027</th>
-      <td>15915514</td>
-      <td>37.0</td>
-      <td>0.0</td>
-      <td>1.0</td>
-      <td>2.0</td>
-      <td>0.0</td>
-      <td>0.0</td>
-      <td>0.0</td>
-      <td>0.0</td>
-      <td>0.0</td>
-      <td>...</td>
-      <td>0.00</td>
-      <td>46.72</td>
-      <td>0.00</td>
-      <td>0.00</td>
-      <td>0.00</td>
-      <td>0.00</td>
-      <td>0.00</td>
-      <td>0.0000</td>
-      <td>NaN</td>
-      <td>NaN</td>
-    </tr>
-    <tr>
-      <th>687028</th>
-      <td>15817354</td>
-      <td>40.0</td>
-      <td>0.0</td>
-      <td>1.0</td>
-      <td>0.0</td>
-      <td>0.0</td>
-      <td>2.0</td>
-      <td>0.0</td>
-      <td>0.0</td>
-      <td>2.0</td>
-      <td>...</td>
-      <td>290.01</td>
-      <td>0.00</td>
-      <td>0.00</td>
-      <td>0.00</td>
-      <td>228.47</td>
-      <td>752.32</td>
-      <td>596.86</td>
-      <td>0.0000</td>
-      <td>0.0000</td>
-      <td>0.0000</td>
-    </tr>
-  </tbody>
-</table>
-<p>10 rows × 196 columns</p>
-</div>
-
-
+## Ячейка 14
 
 ###  target share for `treatment / control`
 
+## Ячейка 15
 
 ```python
 pd.crosstab(data['group'], data['response_att'], normalize='index')
 ```
 
+```text
+response_att         0         1
+group                           
+control       0.897421  0.102579
+test          0.889874  0.110126
+```
 
 
-
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
-<table border="1" class="dataframe">
-  <thead>
-    <tr style="text-align: right;">
-      <th>response_att</th>
-      <th>0</th>
-      <th>1</th>
-    </tr>
-    <tr>
-      <th>group</th>
-      <th></th>
-      <th></th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <th>control</th>
-      <td>0.897421</td>
-      <td>0.102579</td>
-    </tr>
-    <tr>
-      <th>test</th>
-      <td>0.889874</td>
-      <td>0.110126</td>
-    </tr>
-  </tbody>
-</table>
-</div>
-
-
-
+## Ячейка 16
 
 ```python
 treatment = data['group']
@@ -836,210 +498,211 @@ data_X=data.drop(['group','response_att'] , axis=1)
 ```
 
 
+## Ячейка 17
+
 ```python
 data_X.columns.values.tolist ()
 ```
 
+```text
+['CardHolder',
+ 'age',
+ 'cheque_count_12m_g20',
+ 'cheque_count_12m_g21',
+ 'cheque_count_12m_g25',
+ 'cheque_count_12m_g32',
+ 'cheque_count_12m_g33',
+ 'cheque_count_12m_g38',
+ 'cheque_count_12m_g39',
+ 'cheque_count_12m_g41',
+ 'cheque_count_12m_g42',
+ 'cheque_count_12m_g45',
+ 'cheque_count_12m_g46',
+ 'cheque_count_12m_g48',
+ 'cheque_count_12m_g52',
+ 'cheque_count_12m_g56',
+ 'cheque_count_12m_g57',
+ 'cheque_count_12m_g58',
+ 'cheque_count_12m_g79',
+ 'cheque_count_3m_g20',
+ 'cheque_count_3m_g21',
+ 'cheque_count_3m_g25',
+ 'cheque_count_3m_g42',
+ 'cheque_count_3m_g45',
+ 'cheque_count_3m_g52',
+ 'cheque_count_3m_g56',
+ 'cheque_count_3m_g57',
+ 'cheque_count_3m_g79',
+ 'cheque_count_6m_g20',
+ 'cheque_count_6m_g21',
+ 'cheque_count_6m_g25',
+ 'cheque_count_6m_g32',
+ 'cheque_count_6m_g33',
+ 'cheque_count_6m_g38',
+ 'cheque_count_6m_g39',
+ 'cheque_count_6m_g40',
+ 'cheque_count_6m_g41',
+ 'cheque_count_6m_g42',
+ 'cheque_count_6m_g45',
+ 'cheque_count_6m_g46',
+ 'cheque_count_6m_g48',
+ 'cheque_count_6m_g52',
+ 'cheque_count_6m_g56',
+ 'cheque_count_6m_g57',
+ 'cheque_count_6m_g58',
+ 'cheque_count_6m_g79',
+ 'children',
+ 'crazy_purchases_cheque_count_12m',
+ 'crazy_purchases_cheque_count_1m',
+ 'crazy_purchases_cheque_count_3m',
+ 'crazy_purchases_cheque_count_6m',
+ 'crazy_purchases_goods_count_12m',
+ 'crazy_purchases_goods_count_6m',
+ 'disc_sum_6m_g34',
+ 'food_share_15d',
+ 'food_share_1m',
+ 'gender',
+ 'k_var_cheque_15d',
+ 'k_var_cheque_3m',
+ 'k_var_cheque_category_width_15d',
+ 'k_var_cheque_group_width_15d',
+ 'k_var_count_per_cheque_15d_g24',
+ 'k_var_count_per_cheque_15d_g34',
+ 'k_var_count_per_cheque_1m_g24',
+ 'k_var_count_per_cheque_1m_g27',
+ 'k_var_count_per_cheque_1m_g34',
+ 'k_var_count_per_cheque_1m_g44',
+ 'k_var_count_per_cheque_1m_g49',
+ 'k_var_count_per_cheque_3m_g24',
+ 'k_var_count_per_cheque_3m_g27',
+ 'k_var_count_per_cheque_3m_g32',
+ 'k_var_count_per_cheque_3m_g34',
+ 'k_var_count_per_cheque_3m_g41',
+ 'k_var_count_per_cheque_3m_g44',
+ 'k_var_count_per_cheque_6m_g24',
+ 'k_var_count_per_cheque_6m_g27',
+ 'k_var_count_per_cheque_6m_g32',
+ 'k_var_count_per_cheque_6m_g44',
+ 'k_var_days_between_visits_15d',
+ 'k_var_days_between_visits_1m',
+ 'k_var_days_between_visits_3m',
+ 'k_var_disc_per_cheque_15d',
+ 'k_var_disc_share_12m_g32',
+ 'k_var_disc_share_15d_g24',
+ 'k_var_disc_share_15d_g34',
+ 'k_var_disc_share_15d_g49',
+ 'k_var_disc_share_1m_g24',
+ 'k_var_disc_share_1m_g27',
+ 'k_var_disc_share_1m_g34',
+ 'k_var_disc_share_1m_g40',
+ 'k_var_disc_share_1m_g44',
+ 'k_var_disc_share_1m_g49',
+ 'k_var_disc_share_1m_g54',
+ 'k_var_disc_share_3m_g24',
+ 'k_var_disc_share_3m_g26',
+ 'k_var_disc_share_3m_g27',
+ 'k_var_disc_share_3m_g32',
+ 'k_var_disc_share_3m_g33',
+ 'k_var_disc_share_3m_g34',
+ 'k_var_disc_share_3m_g38',
+ 'k_var_disc_share_3m_g40',
+ 'k_var_disc_share_3m_g41',
+ 'k_var_disc_share_3m_g44',
+ 'k_var_disc_share_3m_g46',
+ 'k_var_disc_share_3m_g48',
+ 'k_var_disc_share_3m_g49',
+ 'k_var_disc_share_3m_g54',
+ 'k_var_disc_share_6m_g24',
+ 'k_var_disc_share_6m_g27',
+ 'k_var_disc_share_6m_g32',
+ 'k_var_disc_share_6m_g34',
+ 'k_var_disc_share_6m_g44',
+ 'k_var_disc_share_6m_g46',
+ 'k_var_disc_share_6m_g49',
+ 'k_var_disc_share_6m_g54',
+ 'k_var_discount_depth_15d',
+ 'k_var_discount_depth_1m',
+ 'k_var_sku_per_cheque_15d',
+ 'k_var_sku_price_12m_g32',
+ 'k_var_sku_price_15d_g34',
+ 'k_var_sku_price_15d_g49',
+ 'k_var_sku_price_1m_g24',
+ 'k_var_sku_price_1m_g26',
+ 'k_var_sku_price_1m_g27',
+ 'k_var_sku_price_1m_g34',
+ 'k_var_sku_price_1m_g40',
+ 'k_var_sku_price_1m_g44',
+ 'k_var_sku_price_1m_g49',
+ 'k_var_sku_price_1m_g54',
+ 'k_var_sku_price_3m_g24',
+ 'k_var_sku_price_3m_g26',
+ 'k_var_sku_price_3m_g27',
+ 'k_var_sku_price_3m_g32',
+ 'k_var_sku_price_3m_g33',
+ 'k_var_sku_price_3m_g34',
+ 'k_var_sku_price_3m_g40',
+ 'k_var_sku_price_3m_g41',
+ 'k_var_sku_price_3m_g44',
+ 'k_var_sku_price_3m_g46',
+ 'k_var_sku_price_3m_g48',
+ 'k_var_sku_price_3m_g49',
+ 'k_var_sku_price_3m_g54',
+ 'k_var_sku_price_6m_g24',
+ 'k_var_sku_price_6m_g26',
+ 'k_var_sku_price_6m_g27',
+ 'k_var_sku_price_6m_g32',
+ 'k_var_sku_price_6m_g41',
+ 'k_var_sku_price_6m_g42',
+ 'k_var_sku_price_6m_g44',
+ 'k_var_sku_price_6m_g48',
+ 'k_var_sku_price_6m_g49',
+ 'main_format',
+ 'mean_discount_depth_15d',
+ 'months_from_register',
+ 'perdelta_days_between_visits_15_30d',
+ 'promo_share_15d',
+ 'response_sms',
+ 'response_viber',
+ 'sale_count_12m_g32',
+ 'sale_count_12m_g33',
+ 'sale_count_12m_g49',
+ 'sale_count_12m_g54',
+ 'sale_count_12m_g57',
+ 'sale_count_3m_g24',
+ 'sale_count_3m_g33',
+ 'sale_count_3m_g57',
+ 'sale_count_6m_g24',
+ 'sale_count_6m_g25',
+ 'sale_count_6m_g32',
+ 'sale_count_6m_g33',
+ 'sale_count_6m_g44',
+ 'sale_count_6m_g54',
+ 'sale_count_6m_g57',
+ 'sale_sum_12m_g24',
+ 'sale_sum_12m_g25',
+ 'sale_sum_12m_g26',
+ 'sale_sum_12m_g27',
+ 'sale_sum_12m_g32',
+ 'sale_sum_12m_g44',
+ 'sale_sum_12m_g54',
+ 'sale_sum_3m_g24',
+ 'sale_sum_3m_g26',
+ 'sale_sum_3m_g32',
+ 'sale_sum_3m_g33',
+ 'sale_sum_6m_g24',
+ 'sale_sum_6m_g25',
+ 'sale_sum_6m_g26',
+ 'sale_sum_6m_g32',
+ 'sale_sum_6m_g33',
+ 'sale_sum_6m_g44',
+ 'sale_sum_6m_g54',
+ 'stdev_days_between_visits_15d',
+ 'stdev_discount_depth_15d',
+ 'stdev_discount_depth_1m']
+```
 
 
-
-    ['CardHolder',
-     'age',
-     'cheque_count_12m_g20',
-     'cheque_count_12m_g21',
-     'cheque_count_12m_g25',
-     'cheque_count_12m_g32',
-     'cheque_count_12m_g33',
-     'cheque_count_12m_g38',
-     'cheque_count_12m_g39',
-     'cheque_count_12m_g41',
-     'cheque_count_12m_g42',
-     'cheque_count_12m_g45',
-     'cheque_count_12m_g46',
-     'cheque_count_12m_g48',
-     'cheque_count_12m_g52',
-     'cheque_count_12m_g56',
-     'cheque_count_12m_g57',
-     'cheque_count_12m_g58',
-     'cheque_count_12m_g79',
-     'cheque_count_3m_g20',
-     'cheque_count_3m_g21',
-     'cheque_count_3m_g25',
-     'cheque_count_3m_g42',
-     'cheque_count_3m_g45',
-     'cheque_count_3m_g52',
-     'cheque_count_3m_g56',
-     'cheque_count_3m_g57',
-     'cheque_count_3m_g79',
-     'cheque_count_6m_g20',
-     'cheque_count_6m_g21',
-     'cheque_count_6m_g25',
-     'cheque_count_6m_g32',
-     'cheque_count_6m_g33',
-     'cheque_count_6m_g38',
-     'cheque_count_6m_g39',
-     'cheque_count_6m_g40',
-     'cheque_count_6m_g41',
-     'cheque_count_6m_g42',
-     'cheque_count_6m_g45',
-     'cheque_count_6m_g46',
-     'cheque_count_6m_g48',
-     'cheque_count_6m_g52',
-     'cheque_count_6m_g56',
-     'cheque_count_6m_g57',
-     'cheque_count_6m_g58',
-     'cheque_count_6m_g79',
-     'children',
-     'crazy_purchases_cheque_count_12m',
-     'crazy_purchases_cheque_count_1m',
-     'crazy_purchases_cheque_count_3m',
-     'crazy_purchases_cheque_count_6m',
-     'crazy_purchases_goods_count_12m',
-     'crazy_purchases_goods_count_6m',
-     'disc_sum_6m_g34',
-     'food_share_15d',
-     'food_share_1m',
-     'gender',
-     'k_var_cheque_15d',
-     'k_var_cheque_3m',
-     'k_var_cheque_category_width_15d',
-     'k_var_cheque_group_width_15d',
-     'k_var_count_per_cheque_15d_g24',
-     'k_var_count_per_cheque_15d_g34',
-     'k_var_count_per_cheque_1m_g24',
-     'k_var_count_per_cheque_1m_g27',
-     'k_var_count_per_cheque_1m_g34',
-     'k_var_count_per_cheque_1m_g44',
-     'k_var_count_per_cheque_1m_g49',
-     'k_var_count_per_cheque_3m_g24',
-     'k_var_count_per_cheque_3m_g27',
-     'k_var_count_per_cheque_3m_g32',
-     'k_var_count_per_cheque_3m_g34',
-     'k_var_count_per_cheque_3m_g41',
-     'k_var_count_per_cheque_3m_g44',
-     'k_var_count_per_cheque_6m_g24',
-     'k_var_count_per_cheque_6m_g27',
-     'k_var_count_per_cheque_6m_g32',
-     'k_var_count_per_cheque_6m_g44',
-     'k_var_days_between_visits_15d',
-     'k_var_days_between_visits_1m',
-     'k_var_days_between_visits_3m',
-     'k_var_disc_per_cheque_15d',
-     'k_var_disc_share_12m_g32',
-     'k_var_disc_share_15d_g24',
-     'k_var_disc_share_15d_g34',
-     'k_var_disc_share_15d_g49',
-     'k_var_disc_share_1m_g24',
-     'k_var_disc_share_1m_g27',
-     'k_var_disc_share_1m_g34',
-     'k_var_disc_share_1m_g40',
-     'k_var_disc_share_1m_g44',
-     'k_var_disc_share_1m_g49',
-     'k_var_disc_share_1m_g54',
-     'k_var_disc_share_3m_g24',
-     'k_var_disc_share_3m_g26',
-     'k_var_disc_share_3m_g27',
-     'k_var_disc_share_3m_g32',
-     'k_var_disc_share_3m_g33',
-     'k_var_disc_share_3m_g34',
-     'k_var_disc_share_3m_g38',
-     'k_var_disc_share_3m_g40',
-     'k_var_disc_share_3m_g41',
-     'k_var_disc_share_3m_g44',
-     'k_var_disc_share_3m_g46',
-     'k_var_disc_share_3m_g48',
-     'k_var_disc_share_3m_g49',
-     'k_var_disc_share_3m_g54',
-     'k_var_disc_share_6m_g24',
-     'k_var_disc_share_6m_g27',
-     'k_var_disc_share_6m_g32',
-     'k_var_disc_share_6m_g34',
-     'k_var_disc_share_6m_g44',
-     'k_var_disc_share_6m_g46',
-     'k_var_disc_share_6m_g49',
-     'k_var_disc_share_6m_g54',
-     'k_var_discount_depth_15d',
-     'k_var_discount_depth_1m',
-     'k_var_sku_per_cheque_15d',
-     'k_var_sku_price_12m_g32',
-     'k_var_sku_price_15d_g34',
-     'k_var_sku_price_15d_g49',
-     'k_var_sku_price_1m_g24',
-     'k_var_sku_price_1m_g26',
-     'k_var_sku_price_1m_g27',
-     'k_var_sku_price_1m_g34',
-     'k_var_sku_price_1m_g40',
-     'k_var_sku_price_1m_g44',
-     'k_var_sku_price_1m_g49',
-     'k_var_sku_price_1m_g54',
-     'k_var_sku_price_3m_g24',
-     'k_var_sku_price_3m_g26',
-     'k_var_sku_price_3m_g27',
-     'k_var_sku_price_3m_g32',
-     'k_var_sku_price_3m_g33',
-     'k_var_sku_price_3m_g34',
-     'k_var_sku_price_3m_g40',
-     'k_var_sku_price_3m_g41',
-     'k_var_sku_price_3m_g44',
-     'k_var_sku_price_3m_g46',
-     'k_var_sku_price_3m_g48',
-     'k_var_sku_price_3m_g49',
-     'k_var_sku_price_3m_g54',
-     'k_var_sku_price_6m_g24',
-     'k_var_sku_price_6m_g26',
-     'k_var_sku_price_6m_g27',
-     'k_var_sku_price_6m_g32',
-     'k_var_sku_price_6m_g41',
-     'k_var_sku_price_6m_g42',
-     'k_var_sku_price_6m_g44',
-     'k_var_sku_price_6m_g48',
-     'k_var_sku_price_6m_g49',
-     'main_format',
-     'mean_discount_depth_15d',
-     'months_from_register',
-     'perdelta_days_between_visits_15_30d',
-     'promo_share_15d',
-     'response_sms',
-     'response_viber',
-     'sale_count_12m_g32',
-     'sale_count_12m_g33',
-     'sale_count_12m_g49',
-     'sale_count_12m_g54',
-     'sale_count_12m_g57',
-     'sale_count_3m_g24',
-     'sale_count_3m_g33',
-     'sale_count_3m_g57',
-     'sale_count_6m_g24',
-     'sale_count_6m_g25',
-     'sale_count_6m_g32',
-     'sale_count_6m_g33',
-     'sale_count_6m_g44',
-     'sale_count_6m_g54',
-     'sale_count_6m_g57',
-     'sale_sum_12m_g24',
-     'sale_sum_12m_g25',
-     'sale_sum_12m_g26',
-     'sale_sum_12m_g27',
-     'sale_sum_12m_g32',
-     'sale_sum_12m_g44',
-     'sale_sum_12m_g54',
-     'sale_sum_3m_g24',
-     'sale_sum_3m_g26',
-     'sale_sum_3m_g32',
-     'sale_sum_3m_g33',
-     'sale_sum_6m_g24',
-     'sale_sum_6m_g25',
-     'sale_sum_6m_g26',
-     'sale_sum_6m_g32',
-     'sale_sum_6m_g33',
-     'sale_sum_6m_g44',
-     'sale_sum_6m_g54',
-     'stdev_days_between_visits_15d',
-     'stdev_discount_depth_15d',
-     'stdev_discount_depth_1m']
-
-
-
+## Ячейка 18
 
 ```python
 # make treatment binary
@@ -1054,6 +717,8 @@ treatment = treatment.map(treat_dict)
 ```
 
 
+## Ячейка 19
+
 ```python
 # fill NaNs in the categorical feature `gender`
 # for CatBoostClassifier
@@ -1062,12 +727,16 @@ data_X['gender'] = data_X['gender'].fillna(value='Не определен')
 print(data_X['gender'].value_counts(dropna=False))
 ```
 
-    gender
-    Ж               433448
-    М               243910
-    Не определен      9671
-    Name: count, dtype: int64
+```text
+gender
+Ж               433448
+М               243910
+Не определен      9671
+Name: count, dtype: int64
+```
 
+
+## Ячейка 20
 
 ###  train test split
 
@@ -1075,6 +744,7 @@ print(data_X['gender'].value_counts(dropna=False))
 
 `Intuition:` In a binary classification problem definition we stratify train set by splitting target `0/1` column. In uplift modeling we have two columns instead of one.
 
+## Ячейка 21
 
 ```python
 from sklearn.model_selection import train_test_split
@@ -1094,9 +764,13 @@ print(f"Train shape: {X_train.shape}")
 print(f"Validation shape: {X_val.shape}")
 ```
 
-    Train shape: (480920, 194)
-    Validation shape: (206109, 194)
+```text
+Train shape: (480920, 194)
+Validation shape: (206109, 194)
+```
 
+
+## Ячейка 22
 
 #  Class Transformation uplift model
 
@@ -1104,6 +778,7 @@ print(f"Validation shape: {X_val.shape}")
 
 Class transormation method `may` be used in case of treatment unbalanced data. In this case one will get not an uplift score but some *ranking* score still useful for ranking objects.
 
+## Ячейка 23
 
 ```python
 from sklift.models import ClassTransformation
@@ -1118,6 +793,8 @@ ct_model = ClassTransformation(estimator=estimator)
 ```
 
 
+## Ячейка 24
+
 ```python
 ct_model.fit(
     X=X_train,
@@ -1126,455 +803,64 @@ ct_model.fit(
 )
 ```
 
-    Learning rate set to 0.143939
+```text
+Learning rate set to 0.143939
+```
 
+```text
+0:	learn: 0.6684633	total: 204ms	remaining: 3m 23s
+```
 
-    0:	learn: 0.6684633	total: 204ms	remaining: 3m 23s
+```text
+100:	learn: 0.5948291	total: 12.3s	remaining: 1m 49s
+```
 
+```text
+200:	learn: 0.5906518	total: 24.3s	remaining: 1m 36s
+```
 
-    100:	learn: 0.5948291	total: 12.3s	remaining: 1m 49s
+```text
+300:	learn: 0.5869676	total: 36.4s	remaining: 1m 24s
+```
 
+```text
+400:	learn: 0.5835188	total: 48.8s	remaining: 1m 12s
+```
 
-    200:	learn: 0.5906518	total: 24.3s	remaining: 1m 36s
+```text
+500:	learn: 0.5801790	total: 1m 1s	remaining: 1m
+```
 
+```text
+600:	learn: 0.5769145	total: 1m 13s	remaining: 48.7s
+```
 
-    300:	learn: 0.5869676	total: 36.4s	remaining: 1m 24s
+```text
+700:	learn: 0.5737637	total: 1m 25s	remaining: 36.6s
+```
 
+```text
+800:	learn: 0.5707179	total: 1m 38s	remaining: 24.5s
+```
 
-    400:	learn: 0.5835188	total: 48.8s	remaining: 1m 12s
+```text
+900:	learn: 0.5676095	total: 1m 51s	remaining: 12.2s
+```
 
+```text
+999:	learn: 0.5647562	total: 2m 3s	remaining: 0us
+```
 
-    500:	learn: 0.5801790	total: 1m 1s	remaining: 1m
+```text
+ClassTransformation(estimator=CatBoostClassifier(cat_features=['gender'], random_state=42, verbose=100))
+```
 
 
-    600:	learn: 0.5769145	total: 1m 13s	remaining: 48.7s
-
-
-    700:	learn: 0.5737637	total: 1m 25s	remaining: 36.6s
-
-
-    800:	learn: 0.5707179	total: 1m 38s	remaining: 24.5s
-
-
-    900:	learn: 0.5676095	total: 1m 51s	remaining: 12.2s
-
-
-    999:	learn: 0.5647562	total: 2m 3s	remaining: 0us
-
-
-
-
-
-<style>#sk-container-id-1 {
-  /* Definition of color scheme common for light and dark mode */
-  --sklearn-color-text: black;
-  --sklearn-color-line: gray;
-  /* Definition of color scheme for unfitted estimators */
-  --sklearn-color-unfitted-level-0: #fff5e6;
-  --sklearn-color-unfitted-level-1: #f6e4d2;
-  --sklearn-color-unfitted-level-2: #ffe0b3;
-  --sklearn-color-unfitted-level-3: chocolate;
-  /* Definition of color scheme for fitted estimators */
-  --sklearn-color-fitted-level-0: #f0f8ff;
-  --sklearn-color-fitted-level-1: #d4ebff;
-  --sklearn-color-fitted-level-2: #b3dbfd;
-  --sklearn-color-fitted-level-3: cornflowerblue;
-
-  /* Specific color for light theme */
-  --sklearn-color-text-on-default-background: var(--sg-text-color, var(--theme-code-foreground, var(--jp-content-font-color1, black)));
-  --sklearn-color-background: var(--sg-background-color, var(--theme-background, var(--jp-layout-color0, white)));
-  --sklearn-color-border-box: var(--sg-text-color, var(--theme-code-foreground, var(--jp-content-font-color1, black)));
-  --sklearn-color-icon: #696969;
-
-  @media (prefers-color-scheme: dark) {
-    /* Redefinition of color scheme for dark theme */
-    --sklearn-color-text-on-default-background: var(--sg-text-color, var(--theme-code-foreground, var(--jp-content-font-color1, white)));
-    --sklearn-color-background: var(--sg-background-color, var(--theme-background, var(--jp-layout-color0, #111)));
-    --sklearn-color-border-box: var(--sg-text-color, var(--theme-code-foreground, var(--jp-content-font-color1, white)));
-    --sklearn-color-icon: #878787;
-  }
-}
-
-#sk-container-id-1 {
-  color: var(--sklearn-color-text);
-}
-
-#sk-container-id-1 pre {
-  padding: 0;
-}
-
-#sk-container-id-1 input.sk-hidden--visually {
-  border: 0;
-  clip: rect(1px 1px 1px 1px);
-  clip: rect(1px, 1px, 1px, 1px);
-  height: 1px;
-  margin: -1px;
-  overflow: hidden;
-  padding: 0;
-  position: absolute;
-  width: 1px;
-}
-
-#sk-container-id-1 div.sk-dashed-wrapped {
-  border: 1px dashed var(--sklearn-color-line);
-  margin: 0 0.4em 0.5em 0.4em;
-  box-sizing: border-box;
-  padding-bottom: 0.4em;
-  background-color: var(--sklearn-color-background);
-}
-
-#sk-container-id-1 div.sk-container {
-  /* jupyter's `normalize.less` sets `[hidden] { display: none; }`
-     but bootstrap.min.css set `[hidden] { display: none !important; }`
-     so we also need the `!important` here to be able to override the
-     default hidden behavior on the sphinx rendered scikit-learn.org.
-     See: https://github.com/scikit-learn/scikit-learn/issues/21755 */
-  display: inline-block !important;
-  position: relative;
-}
-
-#sk-container-id-1 div.sk-text-repr-fallback {
-  display: none;
-}
-
-div.sk-parallel-item,
-div.sk-serial,
-div.sk-item {
-  /* draw centered vertical line to link estimators */
-  background-image: linear-gradient(var(--sklearn-color-text-on-default-background), var(--sklearn-color-text-on-default-background));
-  background-size: 2px 100%;
-  background-repeat: no-repeat;
-  background-position: center center;
-}
-
-/* Parallel-specific style estimator block */
-
-#sk-container-id-1 div.sk-parallel-item::after {
-  content: "";
-  width: 100%;
-  border-bottom: 2px solid var(--sklearn-color-text-on-default-background);
-  flex-grow: 1;
-}
-
-#sk-container-id-1 div.sk-parallel {
-  display: flex;
-  align-items: stretch;
-  justify-content: center;
-  background-color: var(--sklearn-color-background);
-  position: relative;
-}
-
-#sk-container-id-1 div.sk-parallel-item {
-  display: flex;
-  flex-direction: column;
-}
-
-#sk-container-id-1 div.sk-parallel-item:first-child::after {
-  align-self: flex-end;
-  width: 50%;
-}
-
-#sk-container-id-1 div.sk-parallel-item:last-child::after {
-  align-self: flex-start;
-  width: 50%;
-}
-
-#sk-container-id-1 div.sk-parallel-item:only-child::after {
-  width: 0;
-}
-
-/* Serial-specific style estimator block */
-
-#sk-container-id-1 div.sk-serial {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  background-color: var(--sklearn-color-background);
-  padding-right: 1em;
-  padding-left: 1em;
-}
-
-
-/* Toggleable style: style used for estimator/Pipeline/ColumnTransformer box that is
-clickable and can be expanded/collapsed.
-- Pipeline and ColumnTransformer use this feature and define the default style
-- Estimators will overwrite some part of the style using the `sk-estimator` class
-*/
-
-/* Pipeline and ColumnTransformer style (default) */
-
-#sk-container-id-1 div.sk-toggleable {
-  /* Default theme specific background. It is overwritten whether we have a
-  specific estimator or a Pipeline/ColumnTransformer */
-  background-color: var(--sklearn-color-background);
-}
-
-/* Toggleable label */
-#sk-container-id-1 label.sk-toggleable__label {
-  cursor: pointer;
-  display: block;
-  width: 100%;
-  margin-bottom: 0;
-  padding: 0.5em;
-  box-sizing: border-box;
-  text-align: center;
-}
-
-#sk-container-id-1 label.sk-toggleable__label-arrow:before {
-  /* Arrow on the left of the label */
-  content: "▸";
-  float: left;
-  margin-right: 0.25em;
-  color: var(--sklearn-color-icon);
-}
-
-#sk-container-id-1 label.sk-toggleable__label-arrow:hover:before {
-  color: var(--sklearn-color-text);
-}
-
-/* Toggleable content - dropdown */
-
-#sk-container-id-1 div.sk-toggleable__content {
-  max-height: 0;
-  max-width: 0;
-  overflow: hidden;
-  text-align: left;
-  /* unfitted */
-  background-color: var(--sklearn-color-unfitted-level-0);
-}
-
-#sk-container-id-1 div.sk-toggleable__content.fitted {
-  /* fitted */
-  background-color: var(--sklearn-color-fitted-level-0);
-}
-
-#sk-container-id-1 div.sk-toggleable__content pre {
-  margin: 0.2em;
-  border-radius: 0.25em;
-  color: var(--sklearn-color-text);
-  /* unfitted */
-  background-color: var(--sklearn-color-unfitted-level-0);
-}
-
-#sk-container-id-1 div.sk-toggleable__content.fitted pre {
-  /* unfitted */
-  background-color: var(--sklearn-color-fitted-level-0);
-}
-
-#sk-container-id-1 input.sk-toggleable__control:checked~div.sk-toggleable__content {
-  /* Expand drop-down */
-  max-height: 200px;
-  max-width: 100%;
-  overflow: auto;
-}
-
-#sk-container-id-1 input.sk-toggleable__control:checked~label.sk-toggleable__label-arrow:before {
-  content: "▾";
-}
-
-/* Pipeline/ColumnTransformer-specific style */
-
-#sk-container-id-1 div.sk-label input.sk-toggleable__control:checked~label.sk-toggleable__label {
-  color: var(--sklearn-color-text);
-  background-color: var(--sklearn-color-unfitted-level-2);
-}
-
-#sk-container-id-1 div.sk-label.fitted input.sk-toggleable__control:checked~label.sk-toggleable__label {
-  background-color: var(--sklearn-color-fitted-level-2);
-}
-
-/* Estimator-specific style */
-
-/* Colorize estimator box */
-#sk-container-id-1 div.sk-estimator input.sk-toggleable__control:checked~label.sk-toggleable__label {
-  /* unfitted */
-  background-color: var(--sklearn-color-unfitted-level-2);
-}
-
-#sk-container-id-1 div.sk-estimator.fitted input.sk-toggleable__control:checked~label.sk-toggleable__label {
-  /* fitted */
-  background-color: var(--sklearn-color-fitted-level-2);
-}
-
-#sk-container-id-1 div.sk-label label.sk-toggleable__label,
-#sk-container-id-1 div.sk-label label {
-  /* The background is the default theme color */
-  color: var(--sklearn-color-text-on-default-background);
-}
-
-/* On hover, darken the color of the background */
-#sk-container-id-1 div.sk-label:hover label.sk-toggleable__label {
-  color: var(--sklearn-color-text);
-  background-color: var(--sklearn-color-unfitted-level-2);
-}
-
-/* Label box, darken color on hover, fitted */
-#sk-container-id-1 div.sk-label.fitted:hover label.sk-toggleable__label.fitted {
-  color: var(--sklearn-color-text);
-  background-color: var(--sklearn-color-fitted-level-2);
-}
-
-/* Estimator label */
-
-#sk-container-id-1 div.sk-label label {
-  font-family: monospace;
-  font-weight: bold;
-  display: inline-block;
-  line-height: 1.2em;
-}
-
-#sk-container-id-1 div.sk-label-container {
-  text-align: center;
-}
-
-/* Estimator-specific */
-#sk-container-id-1 div.sk-estimator {
-  font-family: monospace;
-  border: 1px dotted var(--sklearn-color-border-box);
-  border-radius: 0.25em;
-  box-sizing: border-box;
-  margin-bottom: 0.5em;
-  /* unfitted */
-  background-color: var(--sklearn-color-unfitted-level-0);
-}
-
-#sk-container-id-1 div.sk-estimator.fitted {
-  /* fitted */
-  background-color: var(--sklearn-color-fitted-level-0);
-}
-
-/* on hover */
-#sk-container-id-1 div.sk-estimator:hover {
-  /* unfitted */
-  background-color: var(--sklearn-color-unfitted-level-2);
-}
-
-#sk-container-id-1 div.sk-estimator.fitted:hover {
-  /* fitted */
-  background-color: var(--sklearn-color-fitted-level-2);
-}
-
-/* Specification for estimator info (e.g. "i" and "?") */
-
-/* Common style for "i" and "?" */
-
-.sk-estimator-doc-link,
-a:link.sk-estimator-doc-link,
-a:visited.sk-estimator-doc-link {
-  float: right;
-  font-size: smaller;
-  line-height: 1em;
-  font-family: monospace;
-  background-color: var(--sklearn-color-background);
-  border-radius: 1em;
-  height: 1em;
-  width: 1em;
-  text-decoration: none !important;
-  margin-left: 1ex;
-  /* unfitted */
-  border: var(--sklearn-color-unfitted-level-1) 1pt solid;
-  color: var(--sklearn-color-unfitted-level-1);
-}
-
-.sk-estimator-doc-link.fitted,
-a:link.sk-estimator-doc-link.fitted,
-a:visited.sk-estimator-doc-link.fitted {
-  /* fitted */
-  border: var(--sklearn-color-fitted-level-1) 1pt solid;
-  color: var(--sklearn-color-fitted-level-1);
-}
-
-/* On hover */
-div.sk-estimator:hover .sk-estimator-doc-link:hover,
-.sk-estimator-doc-link:hover,
-div.sk-label-container:hover .sk-estimator-doc-link:hover,
-.sk-estimator-doc-link:hover {
-  /* unfitted */
-  background-color: var(--sklearn-color-unfitted-level-3);
-  color: var(--sklearn-color-background);
-  text-decoration: none;
-}
-
-div.sk-estimator.fitted:hover .sk-estimator-doc-link.fitted:hover,
-.sk-estimator-doc-link.fitted:hover,
-div.sk-label-container:hover .sk-estimator-doc-link.fitted:hover,
-.sk-estimator-doc-link.fitted:hover {
-  /* fitted */
-  background-color: var(--sklearn-color-fitted-level-3);
-  color: var(--sklearn-color-background);
-  text-decoration: none;
-}
-
-/* Span, style for the box shown on hovering the info icon */
-.sk-estimator-doc-link span {
-  display: none;
-  z-index: 9999;
-  position: relative;
-  font-weight: normal;
-  right: .2ex;
-  padding: .5ex;
-  margin: .5ex;
-  width: min-content;
-  min-width: 20ex;
-  max-width: 50ex;
-  color: var(--sklearn-color-text);
-  box-shadow: 2pt 2pt 4pt #999;
-  /* unfitted */
-  background: var(--sklearn-color-unfitted-level-0);
-  border: .5pt solid var(--sklearn-color-unfitted-level-3);
-}
-
-.sk-estimator-doc-link.fitted span {
-  /* fitted */
-  background: var(--sklearn-color-fitted-level-0);
-  border: var(--sklearn-color-fitted-level-3);
-}
-
-.sk-estimator-doc-link:hover span {
-  display: block;
-}
-
-/* "?"-specific style due to the `<a>` HTML tag */
-
-#sk-container-id-1 a.estimator_doc_link {
-  float: right;
-  font-size: 1rem;
-  line-height: 1em;
-  font-family: monospace;
-  background-color: var(--sklearn-color-background);
-  border-radius: 1rem;
-  height: 1rem;
-  width: 1rem;
-  text-decoration: none;
-  /* unfitted */
-  color: var(--sklearn-color-unfitted-level-1);
-  border: var(--sklearn-color-unfitted-level-1) 1pt solid;
-}
-
-#sk-container-id-1 a.estimator_doc_link.fitted {
-  /* fitted */
-  border: var(--sklearn-color-fitted-level-1) 1pt solid;
-  color: var(--sklearn-color-fitted-level-1);
-}
-
-/* On hover */
-#sk-container-id-1 a.estimator_doc_link:hover {
-  /* unfitted */
-  background-color: var(--sklearn-color-unfitted-level-3);
-  color: var(--sklearn-color-background);
-  text-decoration: none;
-}
-
-#sk-container-id-1 a.estimator_doc_link.fitted:hover {
-  /* fitted */
-  background-color: var(--sklearn-color-fitted-level-3);
-}
-</style><div id="sk-container-id-1" class="sk-top-container"><div class="sk-text-repr-fallback"><pre>ClassTransformation(estimator=CatBoostClassifier(cat_features=[&#x27;gender&#x27;], random_state=42, verbose=100))</pre><b>In a Jupyter environment, please rerun this cell to show the HTML representation or trust the notebook. <br />On GitHub, the HTML representation is unable to render, please try loading this page with nbviewer.org.</b></div><div class="sk-container" hidden><div class="sk-item sk-dashed-wrapped"><div class="sk-label-container"><div class="sk-label fitted sk-toggleable"><input class="sk-toggleable__control sk-hidden--visually" id="sk-estimator-id-1" type="checkbox" ><label for="sk-estimator-id-1" class="sk-toggleable__label fitted sk-toggleable__label-arrow fitted">&nbsp;ClassTransformation<span class="sk-estimator-doc-link fitted">i<span>Fitted</span></span></label><div class="sk-toggleable__content fitted"><pre>ClassTransformation(estimator=CatBoostClassifier(cat_features=[&#x27;gender&#x27;], random_state=42, verbose=100))</pre></div> </div></div><div class="sk-parallel"><div class="sk-parallel-item"><div class="sk-item"><div class="sk-label-container"><div class="sk-label fitted sk-toggleable"><input class="sk-toggleable__control sk-hidden--visually" id="sk-estimator-id-2" type="checkbox" ><label for="sk-estimator-id-2" class="sk-toggleable__label fitted sk-toggleable__label-arrow fitted">estimator: CatBoostClassifier</label><div class="sk-toggleable__content fitted"><pre>CatBoostClassifier(cat_features=[&#x27;gender&#x27;], random_state=42, verbose=100)</pre></div> </div></div><div class="sk-serial"><div class="sk-item"><div class="sk-estimator fitted sk-toggleable"><input class="sk-toggleable__control sk-hidden--visually" id="sk-estimator-id-3" type="checkbox" ><label for="sk-estimator-id-3" class="sk-toggleable__label fitted sk-toggleable__label-arrow fitted">CatBoostClassifier</label><div class="sk-toggleable__content fitted"><pre>CatBoostClassifier(cat_features=[&#x27;gender&#x27;], random_state=42, verbose=100)</pre></div> </div></div></div></div></div></div></div></div></div>
-
-
+## Ячейка 25
 
 ### Save model
 
+## Ячейка 26
 
 ```python
 import dill
@@ -1583,14 +869,23 @@ with open("model.dill", 'wb') as f:
     dill.dump(ct_model, f)
 ```
 
+
+## Ячейка 27
+
 ### Uplift prediction
 
+## Ячейка 28
 
 ```python
 uplift_ct = ct_model.predict(X_val)
 ```
 
+
+## Ячейка 29
+
 #  Uplift metrics
+
+## Ячейка 30
 
 ##   `uplift@k`
 
@@ -1617,6 +912,7 @@ Code parameter options:
 - `strategy='overall'` - sort by uplift treatment and control together
 - `strategy='by_group'` - sort by uplift treatment and control separately
 
+## Ячейка 31
 
 ```python
 from sklift.metrics import uplift_at_k
@@ -1635,9 +931,13 @@ print(f"uplift@{k * 100:.0f}%: {uplift_overall:.4f} (sort groups by uplift toget
 print(f"uplift@{k * 100:.0f}%: {uplift_bygroup:.4f} (sort groups by uplift separately)")
 ```
 
-    uplift@10%: 0.1471 (sort groups by uplift together)
-    uplift@10%: 0.1534 (sort groups by uplift separately)
+```text
+uplift@10%: 0.1471 (sort groups by uplift together)
+uplift@10%: 0.1534 (sort groups by uplift separately)
+```
 
+
+## Ячейка 32
 
 ##  `uplift_by_percentile` table
 
@@ -1658,6 +958,7 @@ Code parameter options are:
 - `total=True` - show total metric on full data
 - `std=True` - show metrics std by row
 
+## Ячейка 33
 
 ```python
 from sklift.metrics import uplift_by_percentile
@@ -1667,175 +968,52 @@ uplift_by_percentile(y_val, uplift_ct, trmnt_val,
                      total=True, std=True, bins=10)
 ```
 
+```text
+            n_treatment  n_control  response_rate_treatment  \
+percentile                                                    
+0-10              12726       7885                 0.362722   
+10-20             15485       5126                 0.214078   
+20-30             15749       4862                 0.152454   
+30-40             15729       4882                 0.107127   
+40-50             15783       4828                 0.084965   
+50-60             15760       4851                 0.065292   
+60-70             15734       4877                 0.051417   
+70-80             15803       4808                 0.040815   
+80-90             15919       4692                 0.035869   
+90-100            16080       4530                 0.039303   
+total            154768      51341                 0.110126   
+
+            response_rate_control    uplift  std_treatment  std_control  \
+percentile                                                                
+0-10                     0.215599  0.147123       0.004262     0.004631   
+10-20                    0.196059  0.018019       0.003296     0.005545   
+20-30                    0.130399  0.022055       0.002864     0.004829   
+30-40                    0.100369  0.006758       0.002466     0.004301   
+40-50                    0.077672  0.007293       0.002219     0.003852   
+50-60                    0.063286  0.002006       0.001968     0.003496   
+60-70                    0.046750  0.004667       0.001761     0.003023   
+70-80                    0.041805 -0.000990       0.001574     0.002886   
+80-90                    0.031756  0.004113       0.001474     0.002560   
+90-100                   0.039073  0.000231       0.001532     0.002879   
+total                    0.102569  0.007557       0.023417     0.038002   
+
+            std_uplift  
+percentile              
+0-10          0.006294  
+10-20         0.006451  
+20-30         0.005615  
+30-40         0.004957  
+40-50         0.004446  
+50-60         0.004012  
+60-70         0.003498  
+70-80         0.003288  
+80-90         0.002954  
+90-100        0.003261  
+total         0.044776
+```
 
 
-
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
-<table border="1" class="dataframe">
-  <thead>
-    <tr style="text-align: right;">
-      <th></th>
-      <th>n_treatment</th>
-      <th>n_control</th>
-      <th>response_rate_treatment</th>
-      <th>response_rate_control</th>
-      <th>uplift</th>
-      <th>std_treatment</th>
-      <th>std_control</th>
-      <th>std_uplift</th>
-    </tr>
-    <tr>
-      <th>percentile</th>
-      <th></th>
-      <th></th>
-      <th></th>
-      <th></th>
-      <th></th>
-      <th></th>
-      <th></th>
-      <th></th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <th>0-10</th>
-      <td>12726</td>
-      <td>7885</td>
-      <td>0.362722</td>
-      <td>0.215599</td>
-      <td>0.147123</td>
-      <td>0.004262</td>
-      <td>0.004631</td>
-      <td>0.006294</td>
-    </tr>
-    <tr>
-      <th>10-20</th>
-      <td>15485</td>
-      <td>5126</td>
-      <td>0.214078</td>
-      <td>0.196059</td>
-      <td>0.018019</td>
-      <td>0.003296</td>
-      <td>0.005545</td>
-      <td>0.006451</td>
-    </tr>
-    <tr>
-      <th>20-30</th>
-      <td>15749</td>
-      <td>4862</td>
-      <td>0.152454</td>
-      <td>0.130399</td>
-      <td>0.022055</td>
-      <td>0.002864</td>
-      <td>0.004829</td>
-      <td>0.005615</td>
-    </tr>
-    <tr>
-      <th>30-40</th>
-      <td>15729</td>
-      <td>4882</td>
-      <td>0.107127</td>
-      <td>0.100369</td>
-      <td>0.006758</td>
-      <td>0.002466</td>
-      <td>0.004301</td>
-      <td>0.004957</td>
-    </tr>
-    <tr>
-      <th>40-50</th>
-      <td>15783</td>
-      <td>4828</td>
-      <td>0.084965</td>
-      <td>0.077672</td>
-      <td>0.007293</td>
-      <td>0.002219</td>
-      <td>0.003852</td>
-      <td>0.004446</td>
-    </tr>
-    <tr>
-      <th>50-60</th>
-      <td>15760</td>
-      <td>4851</td>
-      <td>0.065292</td>
-      <td>0.063286</td>
-      <td>0.002006</td>
-      <td>0.001968</td>
-      <td>0.003496</td>
-      <td>0.004012</td>
-    </tr>
-    <tr>
-      <th>60-70</th>
-      <td>15734</td>
-      <td>4877</td>
-      <td>0.051417</td>
-      <td>0.046750</td>
-      <td>0.004667</td>
-      <td>0.001761</td>
-      <td>0.003023</td>
-      <td>0.003498</td>
-    </tr>
-    <tr>
-      <th>70-80</th>
-      <td>15803</td>
-      <td>4808</td>
-      <td>0.040815</td>
-      <td>0.041805</td>
-      <td>-0.000990</td>
-      <td>0.001574</td>
-      <td>0.002886</td>
-      <td>0.003288</td>
-    </tr>
-    <tr>
-      <th>80-90</th>
-      <td>15919</td>
-      <td>4692</td>
-      <td>0.035869</td>
-      <td>0.031756</td>
-      <td>0.004113</td>
-      <td>0.001474</td>
-      <td>0.002560</td>
-      <td>0.002954</td>
-    </tr>
-    <tr>
-      <th>90-100</th>
-      <td>16080</td>
-      <td>4530</td>
-      <td>0.039303</td>
-      <td>0.039073</td>
-      <td>0.000231</td>
-      <td>0.001532</td>
-      <td>0.002879</td>
-      <td>0.003261</td>
-    </tr>
-    <tr>
-      <th>total</th>
-      <td>154768</td>
-      <td>51341</td>
-      <td>0.110126</td>
-      <td>0.102569</td>
-      <td>0.007557</td>
-      <td>0.023417</td>
-      <td>0.038002</td>
-      <td>0.044776</td>
-    </tr>
-  </tbody>
-</table>
-</div>
-
-
+## Ячейка 34
 
 ##  `weighted average uplift `
 
@@ -1845,7 +1023,7 @@ uplift_by_percentile(y_val, uplift_ct, trmnt_val,
 
 ### `weighted average uplift` = `sum of uplift by percentile weighted on the treatment group size`
 
-
+## Ячейка 35
 
 ```python
 from sklift.metrics import weighted_average_uplift
@@ -1854,8 +1032,12 @@ uplift_full_data = weighted_average_uplift(y_val, uplift_ct, trmnt_val, bins=10)
 print(f"average uplift on full data: {uplift_full_data:.4f}")
 ```
 
-    average uplift on full data: 0.0186
+```text
+average uplift on full data: 0.0186
+```
 
+
+## Ячейка 36
 
 ##  `uplift_by_percentile` plot
 
@@ -1866,7 +1048,7 @@ Two ways to plot:
 - line plot `kind='line'`
 - bar plot `kind='bar'`
 
-
+## Ячейка 37
 
 ```python
 from sklift.viz import plot_uplift_by_percentile
@@ -1875,23 +1057,20 @@ from sklift.viz import plot_uplift_by_percentile
 plot_uplift_by_percentile(y_val, uplift_ct, trmnt_val, strategy='overall', kind='line');
 ```
 
-
-    
-![png](lr1_uplift_files/lr1_uplift_36_0.png)
-    
+![cell 37](lr1_uplift_files/lr1_uplift_cell37_1.png)
 
 
+## Ячейка 38
 
 ```python
 # bar plot
 plot_uplift_by_percentile(y_val, uplift_ct, trmnt_val, strategy='overall', kind='bar');
 ```
 
+![cell 38](lr1_uplift_files/lr1_uplift_cell38_2.png)
 
-    
-![png](lr1_uplift_files/lr1_uplift_37_0.png)
-    
 
+## Ячейка 39
 
 ##   `Qini curve`
 
@@ -1914,6 +1093,7 @@ plot Qini curve:
 - metric is printed at the title of the Qini curve plot
 - can be called as a separate function
 
+## Ячейка 40
 
 ```python
 from sklift.viz import plot_qini_curve
@@ -1923,12 +1103,10 @@ from sklift.viz import plot_qini_curve
 plot_qini_curve(y_val, uplift_ct, trmnt_val, perfect=True);
 ```
 
-
-    
-![png](lr1_uplift_files/lr1_uplift_39_0.png)
-    
+![cell 40](lr1_uplift_files/lr1_uplift_cell40_3.png)
 
 
+## Ячейка 41
 
 ```python
 # no ideal Qini curve
@@ -1937,12 +1115,10 @@ plot_qini_curve(y_val, uplift_ct, trmnt_val, perfect=True);
 plot_qini_curve(y_val, uplift_ct, trmnt_val, perfect=False);
 ```
 
-
-    
-![png](lr1_uplift_files/lr1_uplift_40_0.png)
-    
+![cell 41](lr1_uplift_files/lr1_uplift_cell41_4.png)
 
 
+## Ячейка 42
 
 ```python
 from sklift.metrics import qini_auc_score
@@ -1952,8 +1128,12 @@ auqc = qini_auc_score(y_val, uplift_ct, trmnt_val)
 print(f"Qini coefficient on full data: {auqc:.4f}")
 ```
 
-    Qini coefficient on full data: 0.0703
+```text
+Qini coefficient on full data: 0.0703
+```
 
+
+## Ячейка 43
 
 ##  `Uplift curve`
 
@@ -1971,7 +1151,7 @@ The Uplift curve plots incremental uplift.
     - appears at the title of the Uplift curve plot
     - can be called as a separate function
 
-
+## Ячейка 44
 
 ```python
 from sklift.viz import plot_uplift_curve
@@ -1981,12 +1161,10 @@ from sklift.viz import plot_uplift_curve
 plot_uplift_curve(y_val, uplift_ct, trmnt_val, perfect=True);
 ```
 
-
-    
-![png](lr1_uplift_files/lr1_uplift_43_0.png)
-    
+![cell 44](lr1_uplift_files/lr1_uplift_cell44_5.png)
 
 
+## Ячейка 45
 
 ```python
 # only real
@@ -1994,12 +1172,10 @@ plot_uplift_curve(y_val, uplift_ct, trmnt_val, perfect=True);
 plot_uplift_curve(y_val, uplift_ct, trmnt_val, perfect=False);
 ```
 
-
-    
-![png](lr1_uplift_files/lr1_uplift_44_0.png)
-    
+![cell 45](lr1_uplift_files/lr1_uplift_cell45_6.png)
 
 
+## Ячейка 46
 
 ```python
 from sklift.metrics import uplift_auc_score
@@ -2009,8 +1185,12 @@ auuc = uplift_auc_score(y_val, uplift_ct, trmnt_val)
 print(f"Uplift auc score on full data: {auuc:.4f}")
 ```
 
-    Uplift auc score on full data: 0.0428
+```text
+Uplift auc score on full data: 0.0428
+```
 
+
+## Ячейка 47
 
 ## Выполнение задания
 
@@ -2018,6 +1198,7 @@ print(f"Uplift auc score on full data: {auuc:.4f}")
 
 Разбор примера по шагам (пункт 1). Загружается таблица Lenta: `group` (test/control), `response_att` (бинарный отклик), `CardHolder` (id клиента), демография и сотни поведенческих агрегатов по истории покупок. Группа перекодируется в бинарный treatment: test = 1, control = 0. Выборка делится на train/val стратифицированно по паре treatment и target (подробно пункт 2 ниже). Базовая модель примера это ClassTransformation поверх CatBoostClassifier с категориальным признаком gender (пропуски заполнены строкой «Не определен»). ClassTransformation превращает задачу uplift в задачу бинарной классификации на преобразованной метке: из пары (treatment, response) собирается новая метка, модель предсказывает её вероятность, и предсказание монотонно связано с uplift, поэтому годится как ранжирующий скор. Дальше модель оценивается uplift-метриками на валидации (подробно пункт 3). Пропуски в поведенческих признаках сохраняются как есть, CatBoost их обрабатывает сам.
 
+## Ячейка 48
 
 ### Пункт 2. Почему разбиение стратифицировано по паре treatment и target
 
@@ -2025,6 +1206,7 @@ print(f"Uplift auc score on full data: {auuc:.4f}")
 
 Если делить случайно без стратификации, доля любой страты в валидации будет плавать от сида к сиду. Для больших страт это незаметно, а для маленькой контрольной страты с откликом относительное отклонение чувствительнее, и в каком-то сиде валидация может систематически недооценивать базовый отклик контроля. Тогда разница откликов treatment минус control, то есть сам измеряемый эффект, сдвинется не из-за модели, а из-за разбиения, и сравнения вариантов между собой потеряют смысл. Стратификация по паре (treatment, target) гарантирует, что в train и val доли всех четырёх страт равны общевыборочным с точностью до округления, группы treatment и control в валидации сравнимы по составу, а различия метрик между вариантами моделей можно относить на счёт моделей, а не на счёт случайного разбиения.
 
+## Ячейка 49
 
 ### Пункт 3. Uplift-метрики и почему стандартные метрики не подходят
 
@@ -2039,12 +1221,13 @@ print(f"Uplift auc score on full data: {auuc:.4f}")
 
 Общее у этих метрик: все они оценивают именно сортировку по инкрементальному эффекту, а не само предсказание отклика, и все показывают ноль для модели, которая никому не назначает приоритет. Дополнительная оговорка для ClassTransformation: её выход это не вероятность отклика и не оценка эффекта в единицах отклика, а ранжирующий скор, поэтому сравнивать варианты корректно именно uplift-метриками выше, а не accuracy преобразованной задачи.
 
+## Ячейка 50
 
 ### Пункт 4. Замена классификатора в ClassTransformation
 
 Ниже та же ClassTransformation обучается поверх RandomForest и HistGradientBoosting вместо CatBoost. CatBoost из примера нативно понимает категориальный gender и пропуски, sklearn-моделям матрица подаётся после one-hot кодирования gender и заполнения пропусков медианами train.
 
-
+## Ячейка 51
 
 ```python
 # Пункт 4. ClassTransformation с другими классификаторами вместо CatBoost.
@@ -2089,23 +1272,28 @@ t0 = time.time()
 ct_hgb.fit(Xtr_enc, y_train, treatment=trmnt_train)
 variants_pred["ClassTransformation + HistGradientBoosting"] = ct_hgb.predict(Xva_enc)
 print("CT+HistGradientBoosting обучен за", round(time.time() - t0, 1), "с")
-
 ```
 
-    one-hot матрица: (480920, 196) | пропусков в train до заполнения: 17946829
+```text
+one-hot матрица: (480920, 196) | пропусков в train до заполнения: 17946829
+```
+
+```text
+CT+RandomForest обучен за 103.0 с
+```
+
+```text
+CT+HistGradientBoosting обучен за 12.2 с
+```
 
 
-    CT+RandomForest обучен за 103.0 с
-
-
-    CT+HistGradientBoosting обучен за 12.2 с
-
+## Ячейка 52
 
 ### Пункт 5. Другие uplift-модели
 
 В примере только ClassTransformation. Ниже две классические альтернативы из scikit-uplift с тем же CatBoost: TwoModels (T-learner, две модели) и SoloModel (S-learner, одна модель с treatment как признаком).
 
-
+## Ячейка 53
 
 ```python
 # Пункт 5. Другие uplift-модели поверх того же CatBoost.
@@ -2127,15 +1315,18 @@ t0 = time.time()
 solo_model.fit(X_train, y_train, treatment=trmnt_train)
 variants_pred["SoloModel + CatBoost"] = solo_model.predict(X_val)
 print("SoloModel+CatBoost обучен за", round(time.time() - t0, 1), "с")
-
 ```
 
-    TwoModels+CatBoost обучены за 134.8 с
+```text
+TwoModels+CatBoost обучены за 134.8 с
+```
+
+```text
+SoloModel+CatBoost обучен за 139.7 с
+```
 
 
-    SoloModel+CatBoost обучен за 139.7 с
-
-
+## Ячейка 54
 
 ```python
 # Пункт 6. Сравнение всех вариантов на одной валидации одними метриками.
@@ -2157,23 +1348,22 @@ ax.set_xlabel("uplift_auc_score (AUUQ)")
 ax.grid(axis="x", alpha=0.3)
 plt.tight_layout()
 plt.show()
-
 ```
 
-                                                uplift@10  weighted_avg_uplift  qini_auc  uplift_auc
-    model                                                                                           
-    ClassTransformation + HistGradientBoosting     0.1613               0.0201    0.0750      0.0454
-    ClassTransformation + CatBoost (пример)        0.1471               0.0186    0.0703      0.0428
-    ClassTransformation + RandomForest             0.1523               0.0193    0.0688      0.0414
-    SoloModel + CatBoost                           0.0155               0.0061    0.0139      0.0076
-    TwoModels + CatBoost                           0.0095               0.0068    0.0083      0.0046
+```text
+                                            uplift@10  weighted_avg_uplift  qini_auc  uplift_auc
+model                                                                                           
+ClassTransformation + HistGradientBoosting     0.1613               0.0201    0.0750      0.0454
+ClassTransformation + CatBoost (пример)        0.1471               0.0186    0.0703      0.0428
+ClassTransformation + RandomForest             0.1523               0.0193    0.0688      0.0414
+SoloModel + CatBoost                           0.0155               0.0061    0.0139      0.0076
+TwoModels + CatBoost                           0.0095               0.0068    0.0083      0.0046
+```
+
+![cell 54](lr1_uplift_files/lr1_uplift_cell54_7.png)
 
 
-
-    
-![png](lr1_uplift_files/lr1_uplift_53_1.png)
-    
-
+## Ячейка 55
 
 ### Пункт 6. Выводы по сравнению вариантов (Lenta)
 
@@ -2193,6 +1383,7 @@ plt.show()
 
 Практический итог по Lenta: для этого набора и этого разбиения ClassTransformation устойчиво лучше двух классических альтернатив, а внутри неё HistGradientBoosting даёт лучший результат и самый дешёвый по времени. Переносить этот вывод на другие данные нельзя без проверки, что и сделано в пункте 7 на X5.
 
+## Ячейка 56
 
 ## Пункт 7. Задача uplift для X5 RetailHero (ods.ai)
 
@@ -2200,7 +1391,7 @@ plt.show()
 
 Логика решения: целевые treatment и target берутся из uplift_train, к ним присоединяются признаки клиента из clients и агрегаты по истории покупок из purchases (число транзакций и товаров, израсходованные и полученные баллы, средний чек транзакции, давность последней покупки, число магазинов). Дальше та же схема, что на Lenta: стратифицированное по паре (treatment, target) разбиение 80/20 и uplift-модели, на Lenta выбранные для сравнения. Признаки строятся только по таблицам clients и purchases, то есть по информации, известной до коммуникации.
 
-
+## Ячейка 57
 
 ```python
 # Пункт 7, часть 1. Загрузка X5 RetailHero и построение признаков по клиентам.
@@ -2217,63 +1408,27 @@ print("target rate:", round(float(x5.target.mean()), 4), "| treatment rate:", ro
 pd.crosstab(x5.treatment, x5.target, normalize='index')
 ```
 
-    /Users/yegor/lr1-local/.venv/lib/python3.12/site-packages/tqdm/auto.py:21: TqdmWarning: IProgress not found. Please update jupyter and ipywidgets. See https://ipywidgets.readthedocs.io/en/stable/user_install.html
-      from .autonotebook import tqdm as notebook_tqdm
+```text
+/Users/yegor/lr1-local/.venv/lib/python3.12/site-packages/tqdm/auto.py:21: TqdmWarning: IProgress not found. Please update jupyter and ipywidgets. See https://ipywidgets.readthedocs.io/en/stable/user_install.html
+  from .autonotebook import tqdm as notebook_tqdm
+```
+
+```text
+uplift_train: (200039, 1)
+clients: (400162, 5)
+purchases (строки товаров): (45786568, 13)
+target rate: 0.6199 | treatment rate: 0.4998
+```
+
+```text
+target                0         1
+treatment_flg                    
+0              0.396720  0.603280
+1              0.363489  0.636511
+```
 
 
-    uplift_train: (200039, 1)
-    clients: (400162, 5)
-    purchases (строки товаров): (45786568, 13)
-    target rate: 0.6199 | treatment rate: 0.4998
-
-
-
-
-
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
-<table border="1" class="dataframe">
-  <thead>
-    <tr style="text-align: right;">
-      <th>target</th>
-      <th>0</th>
-      <th>1</th>
-    </tr>
-    <tr>
-      <th>treatment_flg</th>
-      <th></th>
-      <th></th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <th>0</th>
-      <td>0.396720</td>
-      <td>0.603280</td>
-    </tr>
-    <tr>
-      <th>1</th>
-      <td>0.363489</td>
-      <td>0.636511</td>
-    </tr>
-  </tbody>
-</table>
-</div>
-
-
-
+## Ячейка 58
 
 ```python
 # Часть 2. Агрегаты по истории покупок на одного клиента.
@@ -2306,130 +1461,42 @@ print("агрегаты по клиентам:", agg.shape)
 agg.head()
 ```
 
-    период истории покупок: 2018-11-21 21:02:33 -> 2019-03-18 23:40:03
+```text
+период истории покупок: 2018-11-21 21:02:33 -> 2019-03-18 23:40:03
+```
+
+```text
+агрегаты по клиентам: (400162, 10)
+```
+
+```text
+            n_transactions  n_lines  n_products  n_stores  total_qty  \
+client_id                                                              
+000012768d               4       52          46         3       54.0   
+000036f903              32      162          96         5      169.0   
+000048b7a6               8       56          44         2       91.0   
+000073194a              17       82          68         1      127.0   
+00007c7133              11       83          64         2       83.0   
+
+            points_received  points_spent  avg_txn_sum  recency_days  \
+client_id                                                              
+000012768d            392.7           0.0   700.750000             4   
+000036f903            348.3           0.0   306.406250             1   
+000048b7a6            218.8           0.0   471.500000             6   
+000073194a            518.8        -576.0   564.788235             2   
+00007c7133            459.7       -1680.0   610.894545            14   
+
+            active_span_days  
+client_id                     
+000012768d               103  
+000036f903               108  
+000048b7a6                86  
+000073194a               110  
+00007c7133               100
+```
 
 
-    агрегаты по клиентам: (400162, 10)
-
-
-
-
-
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
-<table border="1" class="dataframe">
-  <thead>
-    <tr style="text-align: right;">
-      <th></th>
-      <th>n_transactions</th>
-      <th>n_lines</th>
-      <th>n_products</th>
-      <th>n_stores</th>
-      <th>total_qty</th>
-      <th>points_received</th>
-      <th>points_spent</th>
-      <th>avg_txn_sum</th>
-      <th>recency_days</th>
-      <th>active_span_days</th>
-    </tr>
-    <tr>
-      <th>client_id</th>
-      <th></th>
-      <th></th>
-      <th></th>
-      <th></th>
-      <th></th>
-      <th></th>
-      <th></th>
-      <th></th>
-      <th></th>
-      <th></th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <th>000012768d</th>
-      <td>4</td>
-      <td>52</td>
-      <td>46</td>
-      <td>3</td>
-      <td>54.0</td>
-      <td>392.7</td>
-      <td>0.0</td>
-      <td>700.750000</td>
-      <td>4</td>
-      <td>103</td>
-    </tr>
-    <tr>
-      <th>000036f903</th>
-      <td>32</td>
-      <td>162</td>
-      <td>96</td>
-      <td>5</td>
-      <td>169.0</td>
-      <td>348.3</td>
-      <td>0.0</td>
-      <td>306.406250</td>
-      <td>1</td>
-      <td>108</td>
-    </tr>
-    <tr>
-      <th>000048b7a6</th>
-      <td>8</td>
-      <td>56</td>
-      <td>44</td>
-      <td>2</td>
-      <td>91.0</td>
-      <td>218.8</td>
-      <td>0.0</td>
-      <td>471.500000</td>
-      <td>6</td>
-      <td>86</td>
-    </tr>
-    <tr>
-      <th>000073194a</th>
-      <td>17</td>
-      <td>82</td>
-      <td>68</td>
-      <td>1</td>
-      <td>127.0</td>
-      <td>518.8</td>
-      <td>-576.0</td>
-      <td>564.788235</td>
-      <td>2</td>
-      <td>110</td>
-    </tr>
-    <tr>
-      <th>00007c7133</th>
-      <td>11</td>
-      <td>83</td>
-      <td>64</td>
-      <td>2</td>
-      <td>83.0</td>
-      <td>459.7</td>
-      <td>-1680.0</td>
-      <td>610.894545</td>
-      <td>14</td>
-      <td>100</td>
-    </tr>
-  </tbody>
-</table>
-</div>
-
-
-
+## Ячейка 59
 
 ```python
 # bunch хранит target и treatment отдельно от таблицы train, возвращаем их до join-ов
@@ -2448,156 +1515,35 @@ print("итоговая таблица:", x5_df.shape)
 x5_df.head()
 ```
 
-    итоговая таблица: (200039, 17)
+```text
+итоговая таблица: (200039, 17)
+```
+
+```text
+    client_id  target  treatment_flg  age gender  has_redeemed  tenure_days  \
+0  000012768d       1              0   45      U             1        152.0   
+1  000036f903       1              1   72      F             1         12.0   
+2  00010925a5       1              1   83      U             1         51.0   
+3  0001f552b0       1              1   33      F             1        423.0   
+4  00020e7b18       1              1   73      U             1         44.0   
+
+   n_transactions  n_lines  n_products  n_stores  total_qty  points_received  \
+0               4       52          46         3       54.0            392.7   
+1              32      162          96         5      169.0            348.3   
+2              18       78          58         2       79.0            163.0   
+3              15       86          79         4      106.0            552.2   
+4              18      272         175         4      394.0           6088.0   
+
+   points_spent  avg_txn_sum  recency_days  active_span_days  
+0           0.0   700.750000             4               103  
+1           0.0   306.406250             1               108  
+2         -85.0   326.833333            10               102  
+3           0.0   410.345333             2               112  
+4       -2674.0  1434.422778             3               112
+```
 
 
-
-
-
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
-<table border="1" class="dataframe">
-  <thead>
-    <tr style="text-align: right;">
-      <th></th>
-      <th>client_id</th>
-      <th>target</th>
-      <th>treatment_flg</th>
-      <th>age</th>
-      <th>gender</th>
-      <th>has_redeemed</th>
-      <th>tenure_days</th>
-      <th>n_transactions</th>
-      <th>n_lines</th>
-      <th>n_products</th>
-      <th>n_stores</th>
-      <th>total_qty</th>
-      <th>points_received</th>
-      <th>points_spent</th>
-      <th>avg_txn_sum</th>
-      <th>recency_days</th>
-      <th>active_span_days</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <th>0</th>
-      <td>000012768d</td>
-      <td>1</td>
-      <td>0</td>
-      <td>45</td>
-      <td>U</td>
-      <td>1</td>
-      <td>152.0</td>
-      <td>4</td>
-      <td>52</td>
-      <td>46</td>
-      <td>3</td>
-      <td>54.0</td>
-      <td>392.7</td>
-      <td>0.0</td>
-      <td>700.750000</td>
-      <td>4</td>
-      <td>103</td>
-    </tr>
-    <tr>
-      <th>1</th>
-      <td>000036f903</td>
-      <td>1</td>
-      <td>1</td>
-      <td>72</td>
-      <td>F</td>
-      <td>1</td>
-      <td>12.0</td>
-      <td>32</td>
-      <td>162</td>
-      <td>96</td>
-      <td>5</td>
-      <td>169.0</td>
-      <td>348.3</td>
-      <td>0.0</td>
-      <td>306.406250</td>
-      <td>1</td>
-      <td>108</td>
-    </tr>
-    <tr>
-      <th>2</th>
-      <td>00010925a5</td>
-      <td>1</td>
-      <td>1</td>
-      <td>83</td>
-      <td>U</td>
-      <td>1</td>
-      <td>51.0</td>
-      <td>18</td>
-      <td>78</td>
-      <td>58</td>
-      <td>2</td>
-      <td>79.0</td>
-      <td>163.0</td>
-      <td>-85.0</td>
-      <td>326.833333</td>
-      <td>10</td>
-      <td>102</td>
-    </tr>
-    <tr>
-      <th>3</th>
-      <td>0001f552b0</td>
-      <td>1</td>
-      <td>1</td>
-      <td>33</td>
-      <td>F</td>
-      <td>1</td>
-      <td>423.0</td>
-      <td>15</td>
-      <td>86</td>
-      <td>79</td>
-      <td>4</td>
-      <td>106.0</td>
-      <td>552.2</td>
-      <td>0.0</td>
-      <td>410.345333</td>
-      <td>2</td>
-      <td>112</td>
-    </tr>
-    <tr>
-      <th>4</th>
-      <td>00020e7b18</td>
-      <td>1</td>
-      <td>1</td>
-      <td>73</td>
-      <td>U</td>
-      <td>1</td>
-      <td>44.0</td>
-      <td>18</td>
-      <td>272</td>
-      <td>175</td>
-      <td>4</td>
-      <td>394.0</td>
-      <td>6088.0</td>
-      <td>-2674.0</td>
-      <td>1434.422778</td>
-      <td>3</td>
-      <td>112</td>
-    </tr>
-  </tbody>
-</table>
-</div>
-
-
-
+## Ячейка 60
 
 ```python
 # Часть 4. Разбиение и обучение uplift-моделей (схема как на Lenta, страты по паре treatment/target).
@@ -2637,18 +1583,24 @@ x5_comparison = pd.DataFrame(rows).set_index("model")[
 print(x5_comparison.round(4).to_string())
 ```
 
-    train: (160031, 14) | val: (40008, 14)
+```text
+train: (160031, 14) | val: (40008, 14)
+```
+
+```text
+X5 CT+CatBoost готов за 27.0 с
+```
+
+```text
+X5 TwoModels+CatBoost готовы за 31.5 с
+                                uplift@10  weighted_avg_uplift  qini_auc  uplift_auc
+model                                                                               
+ClassTransformation + CatBoost     0.0731               0.0335    0.0077      0.0117
+TwoModels + CatBoost               0.0531               0.0328    0.0058      0.0089
+```
 
 
-    X5 CT+CatBoost готов за 27.0 с
-
-
-    X5 TwoModels+CatBoost готовы за 31.5 с
-                                    uplift@10  weighted_avg_uplift  qini_auc  uplift_auc
-    model                                                                               
-    ClassTransformation + CatBoost     0.0731               0.0335    0.0077      0.0117
-    TwoModels + CatBoost               0.0531               0.0328    0.0058      0.0089
-
+## Ячейка 61
 
 ### Выводы по X5
 
@@ -2665,6 +1617,7 @@ ClassTransformation выигрывает у TwoModels по трём метрик
 
 Ограничения решения: признаки активности и давности построены относительно глобального максимума даты покупок, а не относительно даты коммуникации, которой в публичной выгрузке нет; клиенты без истории покупок получают пропуски в агрегатах, которые CatBoost обрабатывает сам; сравнивались только две uplift-модели и один базовый классификатор, подбор гиперпараметров не проводился.
 
+## Ячейка 62
 
 #Задание:
 
@@ -2676,11 +1629,5 @@ ClassTransformation выигрывает у TwoModels по трём метрик
 6. Сравните метрики для различных вариаций в пп. 4-5
 7. Решите задачу uplift для набора данных https://ods.ai/competitions/x5-retailhero-uplift-modeling/data
 
+## Ячейка 63
 
-
-
-
-
-```python
-
-```
