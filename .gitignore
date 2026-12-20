@@ -1,0 +1,7 @@
+# datasets and caches (восстанавливаются из ноутбуков)
+**/data/
+*.pt
+!**/artifacts/*.pt
+*feats*.pt
+.ipynb_checkpoints/
+__pycache__/

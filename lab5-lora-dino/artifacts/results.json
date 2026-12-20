@@ -1,0 +1,33 @@
+{
+  "device": "mps",
+  "img_size": 112,
+  "lora_r": 8,
+  "lora_alpha": 16,
+  "trainable_params": 224456,
+  "total_params": 22281032,
+  "linear_probe_train_acc": 0.7350299954414368,
+  "linear_probe_val_acc": 0.6521999835968018,
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 2.059225944519043,
+      "train_acc": 0.6853,
+      "val_acc": 0.7643,
+      "seconds": 818.0645587444305
+    },
+    {
+      "epoch": 2,
+      "loss": 1.7057244470596313,
+      "train_acc": 0.77484,
+      "val_acc": 0.8079,
+      "seconds": 893.5905058383942
+    },
+    {
+      "epoch": 3,
+      "loss": 1.4994235919952392,
+      "train_acc": 0.83474,
+      "val_acc": 0.8266,
+      "seconds": 889.8065810203552
+    }
+  ]
+}
