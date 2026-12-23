@@ -7,6 +7,7 @@
 - [lab2-yolo-quantization](lab2-yolo-quantization/) — квантование YOLOv10: FP32, FP16 и INT8 в ONNX Runtime на CPU, сравнение размера, скорости и mAP. Markdown: [lab2.md](lab2-yolo-quantization/lab2.md).
 - [lab5-lora-dino](lab5-lora-dino/) — LoRA (r=8) поверх DINOv2 ViT-S/14 на TinyImageNet-200, сравнение с линейным пробником на замороженных признаках. Markdown: [lab5.md](lab5-lora-dino/lab5.md).
 - [lr1-uplift](lr1-uplift/) — uplift-моделирование на Lenta и X5 RetailHero: ClassTransformation, TwoModels, SoloModel и uplift-метрики. Markdown: [lr1_uplift.md](lr1-uplift/lr1_uplift.md).
+- [lr3-pruning](lr3-pruning/) — структурное сжатие на Fashion-MNIST: неструктурированное и структурированное прореживание, дистилляция знаний, низкоранговая SVD-факторизация. Markdown: [lr3_pruning.md](lr3-pruning/lr3_pruning.md).
 
 ## Примечания
 
